@@ -35,6 +35,7 @@ export function ProfileSection() {
           if (cv?.parsed_data) {
             const parsed = cv.parsed_data as ParsedCVData;
             setLocation(parsed.contact?.location || "");
+            if (parsed.contact?.email) setEmail(parsed.contact.email);
             setLinkedin(parsed.contact?.linkedin || "");
             if (!profile?.full_name && parsed.contact?.name) {
               setFullName(parsed.contact.name);

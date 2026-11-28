@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useAppPath } from "@/lib/demo/paths";
 import { Bell, Loader2 } from "lucide-react";
 import { BOARD_COLUMNS, COLUMN_ACCENTS } from "@/lib/mock-data";
 import { activityLabel, followUpState } from "@/lib/dates";
@@ -20,11 +21,12 @@ function matchTone(score: number) {
   return "bg-red-500/10 text-red-700 dark:text-red-400";
 }
 
-export function BoardListView() {
+export function BoardListView({ onApplicationsChange }: { onApplicationsChange?: (apps: Application[]) => void } = {}) {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<Application | null>(null);
+  const to = useAppPath();
 
   useEffect(() => {
     let cancelled = false;
@@ -44,6 +46,10 @@ export function BoardListView() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!loading) onApplicationsChange?.(apps);
+  }, [apps, loading, onApplicationsChange]);
 
   const groups = useMemo(
     () =>
@@ -72,7 +78,7 @@ export function BoardListView() {
         <p className="font-medium">No applications yet</p>
         <p className="mt-1 text-sm text-muted-foreground">Add a job to start tracking it.</p>
         <Link
-          href="/tailor"
+          href={to("/tailor")}
           className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           New application

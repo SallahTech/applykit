@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAppPath } from "@/lib/demo/paths";
+import { usePreferences } from "@/components/preferences-provider";
 import { motion } from "framer-motion";
-import { ArrowLeft, RefreshCw, FileDown, Loader2, CheckCircle } from "lucide-react";
+import { ArrowLeft, RefreshCw, FileDown, Loader2, CheckCircle, Pencil, Check, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { CVPanel } from "@/components/tailor/cv-panel";
@@ -20,11 +22,18 @@ interface CVResultViewProps {
 
 export function CVResultView({ result: initialResult, jobDescription, jobMeta, onBack }: CVResultViewProps) {
   const router = useRouter();
+  const to = useAppPath();
+  const { followUpDays } = usePreferences();
   const [result, setResult] = useState<TailorResult>(initialResult);
   const [regenerating, setRegenerating] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [applyLoading, setApplyLoading] = useState(false);
   const [animationKey, setAnimationKey] = useState(0);
+  const [editing, setEditing] = useState(false);
+  // The AI's version, so "Undo my edits" can restore it.
+  const [aiTailored, setAiTailored] = useState(initialResult.tailored);
+  const edited = JSON.stringify(result.tailored) !== JSON.stringify(aiTailored);
+  const updateTailored = (tailored: TailorResult["tailored"]) => setResult((r) => ({ ...r, tailored }));
 
   const handleRegenerate = async () => {
     setRegenerating(true);
@@ -40,6 +49,8 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
       }
       const newResult = await res.json();
       setResult(newResult);
+      setAiTailored(newResult.tailored);
+      setEditing(false);
       setAnimationKey((prev) => prev + 1);
       toast.success("CV re-tailored successfully!");
     } catch (err: any) {
@@ -65,6 +76,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
           job_url: jobMeta?.job_url || null,
           job_description: jobDescription,
           applied_date: new Date().toISOString().split("T")[0],
+          follow_up_date: new Date(Date.now() + followUpDays * 86_400_000).toISOString().split("T")[0],
         }),
       });
       if (res.status === 403) {
@@ -73,7 +85,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
       }
       if (!res.ok) throw new Error();
       toast.success("Application tracked!");
-      router.push("/board");
+      router.push(to("/board"));
     } catch {
       toast.error("Failed to save application.");
     } finally {
@@ -86,7 +98,16 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
     try {
       const { pdf } = await import("@react-pdf/renderer");
       const { CVPdfTemplate } = await import("./cv-pdf-template");
-      const blob = await pdf(<CVPdfTemplate cv={result.tailored} />).toBlob();
+      // Drop bullets or skills left empty while editing.
+      const cv = {
+        ...result.tailored,
+        experience: result.tailored.experience.map((exp) => ({
+          ...exp,
+          bullets: exp.bullets.map((b) => b.trim()).filter(Boolean),
+        })),
+        skills: result.tailored.skills.map((s) => s.trim()).filter(Boolean),
+      };
+      const blob = await pdf(<CVPdfTemplate cv={cv} />).toBlob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -125,7 +146,28 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
           </div>
 
           {/* Right side */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {edited && !editing && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground"
+                onClick={() => updateTailored(aiTailored)}
+              >
+                <Undo2 className="w-4 h-4 md:mr-2" />
+                <span className="hidden md:inline">Undo my edits</span>
+              </Button>
+            )}
+            <Button
+              variant={editing ? "default" : "outline"}
+              size="sm"
+              className={editing ? "bg-foreground text-background hover:bg-foreground/90" : "border-border text-muted-foreground hover:bg-muted"}
+              onClick={() => setEditing((v) => !v)}
+              aria-pressed={editing}
+            >
+              {editing ? <Check className="w-4 h-4 md:mr-2" /> : <Pencil className="w-4 h-4 md:mr-2" />}
+              <span className="hidden md:inline">{editing ? "Done editing" : "Edit"}</span>
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -143,10 +185,12 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
               </span>
             </Button>
             <Button
+              variant="outline"
               size="sm"
-              className="bg-emerald-500 hover:bg-emerald-600 text-white"
+              className="border-border text-foreground hover:bg-muted"
               onClick={handleDownloadPDF}
-              disabled={pdfLoading}
+              disabled={pdfLoading || editing}
+              title={editing ? "Finish editing first" : undefined}
             >
               {pdfLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin md:mr-2" />
@@ -159,7 +203,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
             </Button>
             <Button
               size="sm"
-              className="bg-blue-600 text-white"
+              className="bg-blue-600 text-white hover:bg-blue-700"
               onClick={handleApplyAndTrack}
               disabled={applyLoading}
             >
@@ -187,7 +231,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="border-r border-border"
+            className="h-full min-h-0 border-r border-border"
           >
             <CVPanel
               variant="original"
@@ -201,6 +245,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
+            className="h-full min-h-0"
           >
             <CVPanel
               variant="tailored"
@@ -211,13 +256,15 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
               keywords={{ found: result.keywords_found, missing: result.keywords_missing }}
               enhancedBullets={result.enhanced_bullets}
               skillStatuses={result.skill_statuses}
+              editing={editing}
+              onChange={updateTailored}
             />
           </motion.div>
         </div>
 
         {/* Mobile (< md) */}
         <div className="md:hidden h-full">
-          <Tabs defaultValue="original" className="h-full">
+          <Tabs defaultValue="tailored" className="h-full">
             <TabsList>
               <TabsTrigger value="original">Original</TabsTrigger>
               <TabsTrigger value="tailored">Tailored</TabsTrigger>
@@ -240,6 +287,8 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
                 keywords={{ found: result.keywords_found, missing: result.keywords_missing }}
                 enhancedBullets={result.enhanced_bullets}
                 skillStatuses={result.skill_statuses}
+                editing={editing}
+                onChange={updateTailored}
               />
             </TabsContent>
           </Tabs>

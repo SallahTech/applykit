@@ -25,13 +25,13 @@ import { BOARD_COLUMNS, COLUMN_ACCENTS } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import type { Application, ReorderUpdate } from "@/lib/supabase/db-types";
 
-export function KanbanBoard() {
+export function KanbanBoard({ onApplicationsChange }: { onApplicationsChange?: (apps: Application[]) => void } = {}) {
   const initialBoard: Record<string, Application[]> = {};
   BOARD_COLUMNS.forEach((col) => { initialBoard[col.id] = []; });
 
   const [boardData, setBoardData] = useState<Record<string, Application[]>>(initialBoard);
-  const [columnNames, setColumnNames] = useState<Record<string, string>>(() =>
-    Object.fromEntries(BOARD_COLUMNS.map((col) => [col.id, col.name]))
+  const columnNames: Record<string, string> = Object.fromEntries(
+    BOARD_COLUMNS.map((col) => [col.id, col.name])
   );
   const [activeCard, setActiveCard] = useState<Application | null>(null);
   const [activeColumnId, setActiveColumnId] = useState<string | null>(null);
@@ -49,6 +49,10 @@ export function KanbanBoard() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const preDropSnapshotRef = useRef<Record<string, Application[]> | null>(null);
+
+  useEffect(() => {
+    onApplicationsChange?.(Object.values(boardData).flat());
+  }, [boardData, onApplicationsChange]);
 
   // Fetch applications on mount
   useEffect(() => {
@@ -321,9 +325,6 @@ export function KanbanBoard() {
               cards={boardData[col.id] || []}
               accentColor={COLUMN_ACCENTS[col.id]}
               columnName={columnNames[col.id]}
-              onRename={(newName) =>
-                setColumnNames((prev) => ({ ...prev, [col.id]: newName }))
-              }
               isOver={overColumnId === col.id}
               onAddClick={() => { setAddModalStatus(col.id); setAddModalOpen(true); }}
               onDeleteCard={handleDeleteCard}

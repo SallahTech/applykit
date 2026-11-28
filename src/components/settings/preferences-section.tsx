@@ -1,7 +1,10 @@
 "use client";
 
 import { Moon, Sun, Monitor } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useTheme } from "@/components/theme-provider";
+import { useIsDemo } from "@/lib/demo/paths";
 import { usePreferences } from "@/components/preferences-provider";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -14,7 +17,30 @@ import {
 
 export function PreferencesSection() {
   const { theme, setTheme } = useTheme();
-  const { boardView, setBoardView } = usePreferences();
+  const { boardView, setBoardView, followUpDays, setFollowUpDays } = usePreferences();
+  const isDemo = useIsDemo();
+  const [emailReminders, setEmailReminders] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetch("/api/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setEmailReminders(d?.profile?.email_reminders ?? true))
+      .catch(() => setEmailReminders(true));
+  }, []);
+
+  async function toggleEmailReminders(next: boolean) {
+    const previous = emailReminders;
+    setEmailReminders(next);
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email_reminders: next }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      setEmailReminders(previous);
+      toast.error("Couldn't update email reminders. Please try again.");
+    }
+  }
 
   return (
     <div>
@@ -30,10 +56,10 @@ export function PreferencesSection() {
         <div>
           <p className="text-sm text-foreground/80">Default reminder interval</p>
           <p className="text-xs text-muted-foreground">
-            How long to wait before reminding you to follow up
+            Sets the follow-up date when you save an application as applied
           </p>
         </div>
-        <Select defaultValue="7">
+        <Select value={String(followUpDays)} onValueChange={(v) => setFollowUpDays(Number(v))}>
           <SelectTrigger className="w-[140px] bg-muted/40 border-border text-foreground">
             <SelectValue />
           </SelectTrigger>
@@ -50,13 +76,15 @@ export function PreferencesSection() {
         <div>
           <p className="text-sm text-foreground/80">Email notifications</p>
           <p className="text-xs text-muted-foreground">
-            Receive email reminders for follow-ups
+            One email on days when a follow-up is due
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Coming soon</span>
-          <Switch checked={false} disabled aria-label="Email notifications (coming soon)" />
-        </div>
+        <Switch
+          checked={emailReminders ?? false}
+          disabled={emailReminders === null || isDemo}
+          onCheckedChange={toggleEmailReminders}
+          aria-label="Email follow-up reminders"
+        />
       </div>
 
       {/* Theme */}

@@ -1,4 +1,4 @@
-import { PenLine, KanbanSquare, Target, Bell, FileDown, BarChart3 } from "lucide-react";
+import { PenLine, KanbanSquare, Target, Bell, FileDown, Mail } from "lucide-react";
 
 const features = [
   { icon: PenLine, title: "A rewrite, not a checklist", description: "Summary, bullets and skills rewritten for the role, instead of a list of keywords to add yourself." },
@@ -6,7 +6,7 @@ const features = [
   { icon: KanbanSquare, title: "Application board", description: "Drag applications from Saved to Accepted so you always know where each one stands." },
   { icon: Bell, title: "Follow-up reminders", description: "Set a reminder on any application so a promising lead doesn't go quiet." },
   { icon: FileDown, title: "Clean PDF export", description: "Download the tailored CV as a simple, ATS-friendly PDF." },
-  { icon: BarChart3, title: "Search analytics", description: "Response rate, pipeline by stage and match score trends across your search." },
+  { icon: Mail, title: "Daily follow-up email", description: "One short email on days when a follow-up is due, so nothing goes quiet." },
 ];
 
 export function Features() {

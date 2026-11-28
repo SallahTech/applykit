@@ -21,12 +21,15 @@ export function Hero() {
           >
             Start free
           </Link>
-          <a href="#example" className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            See a full example
-          </a>
+          <Link
+            href="/demo"
+            className="rounded-lg border px-6 py-3 font-semibold transition-colors hover:bg-muted"
+          >
+            Try the demo
+          </Link>
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          Free plan: 3 tailored CVs a month. No card needed. Paid plans are one-time payments.
+          The demo needs no account. Free plan: 3 tailored CVs a month, no card needed.
         </p>
       </div>
 

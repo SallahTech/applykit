@@ -14,7 +14,7 @@ export function Pricing() {
           Start free. If you need more, upgrade with a single payment and keep it.
         </p>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="mt-10 grid max-w-3xl gap-6 md:grid-cols-2">
           {PRICING_TIERS.map((tier) => (
             <div
               key={tier.name}

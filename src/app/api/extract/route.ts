@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAIProvider } from "@/lib/ai";
 import * as cheerio from "cheerio";
+import { safeFetch, UnsafeUrlError } from "@/lib/safe-fetch";
+
+export const runtime = "nodejs";
 
 const EXTRACT_PROMPT = `You are a job listing parser. Given the text content from a job posting webpage, extract the key details. Return valid JSON with this exact structure:
 {
@@ -28,9 +31,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { url } = await request.json();
+  const { url } = (await request.json().catch(() => ({}))) as { url?: unknown };
 
-  if (!url || typeof url !== "string") {
+  if (!url || typeof url !== "string" || url.length > 2000) {
     return NextResponse.json({ error: "URL is required" }, { status: 400 });
   }
 
@@ -54,14 +57,13 @@ export async function POST(request: NextRequest) {
     const isLinkedIn = url.includes("linkedin.com");
 
     // Fetch the page
-    const response = await fetch(fetchUrl, {
+    const response = await safeFetch(fetchUrl, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.9",
       },
-      redirect: "follow",
       signal: AbortSignal.timeout(15000),
     });
 
@@ -78,7 +80,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const html = await response.text();
+    const size = Number(response.headers.get("content-length") || 0);
+    if (size > 3_000_000) {
+      return NextResponse.json({ error: "That page is too large to read." }, { status: 400 });
+    }
+    const html = (await response.text()).slice(0, 3_000_000);
 
     // Extract text content from HTML
     const $ = cheerio.load(html);
@@ -145,6 +151,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ extracted: aiResponse });
   } catch (err) {
+    if (err instanceof UnsafeUrlError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     console.error("URL extraction error:", err);
 
     if (err instanceof DOMException && err.name === "TimeoutError") {

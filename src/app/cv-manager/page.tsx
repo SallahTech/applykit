@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
+import { useAppPath } from "@/lib/demo/paths";
 import { toast } from "sonner";
 
 import { AppNavbar } from "@/components/app-navbar";
@@ -21,6 +22,7 @@ import type { BaseCVRecord, TailoredCVRecord } from "@/lib/supabase/db-types";
 import type { ParsedCVData } from "@/lib/ai/provider";
 
 export default function CVManagerPage() {
+  const to = useAppPath();
   const [baseCV, setBaseCV] = useState<BaseCVRecord | null>(null);
   const [tailoredCVs, setTailoredCVs] = useState<TailoredCVRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -103,7 +105,7 @@ export default function CVManagerPage() {
                   Manage your base CV and view all tailored versions.
                 </p>
               </div>
-              <Link href="/tailor">
+              <Link href={to("/tailor")}>
                 <Button size="sm" className="bg-blue-600 text-white">
                   Tailor New CV
                 </Button>
@@ -158,7 +160,7 @@ export default function CVManagerPage() {
                   <p className="text-sm text-muted-foreground mb-4">
                     No tailored CVs yet. Tailor your first CV to see it here.
                   </p>
-                  <Link href="/tailor">
+                  <Link href={to("/tailor")}>
                     <Button variant="outline" size="sm">
                       Get Started
                     </Button>
