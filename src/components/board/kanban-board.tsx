@@ -283,7 +283,7 @@ export function KanbanBoard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400" />
       </div>
     );
   }
@@ -312,8 +312,8 @@ export function KanbanBoard() {
       </div>
 
       {/* Board container */}
-      <div className="overflow-x-auto px-4 pb-4 pt-4">
-        <div className="flex gap-4 min-h-[calc(100vh-140px)]">
+      <div className="h-full overflow-x-auto px-4 sm:px-6 py-4">
+        <div className="flex gap-3 h-full">
           {BOARD_COLUMNS.map((col) => (
             <KanbanColumn
               key={col.id}
@@ -328,6 +328,7 @@ export function KanbanBoard() {
               onAddClick={() => { setAddModalStatus(col.id); setAddModalOpen(true); }}
               onDeleteCard={handleDeleteCard}
               onCardClick={(card) => setDetailCard(card)}
+              collapsible={col.id === "rejected" || col.id === "accepted"}
             />
           ))}
         </div>

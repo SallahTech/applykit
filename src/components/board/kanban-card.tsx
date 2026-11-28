@@ -2,19 +2,9 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Badge } from "@/components/ui/badge";
-import { Trash2 } from "lucide-react";
+import { Bell, Trash2 } from "lucide-react";
+import { activityLabel, followUpState } from "@/lib/dates";
 import type { Application } from "@/lib/supabase/db-types";
-
-function formatDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  const now = new Date();
-  const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
 
 interface KanbanCardProps {
   card: Application;
@@ -37,37 +27,18 @@ export function KanbanCard({ card, accentColor, isRejected, onDelete, onClick }:
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    borderLeft: `3px solid ${accentColor}`,
   };
+  void accentColor; // status is shown by the column dot; kept in props for the drag overlay
 
   const matchScore = card.match_score ?? 0;
-
-  const matchBadge =
-    matchScore > 0 ? (
-      matchScore >= 80 ? (
-        <Badge className="bg-emerald-500/15 text-emerald-400 border-0 text-[10px]">
-          {matchScore}% match
-        </Badge>
-      ) : matchScore >= 60 ? (
-        <Badge className="bg-amber-500/15 text-amber-400 border-0 text-[10px]">
-          {matchScore}% match
-        </Badge>
-      ) : (
-        <Badge className="bg-red-500/15 text-red-400 border-0 text-[10px]">
-          {matchScore}% match
-        </Badge>
-      )
-    ) : null;
-
-  const followUpText = card.follow_up_date ? (() => {
-    const followUpDate = new Date(card.follow_up_date);
-    const now = new Date();
-    const diffDays = Math.floor((followUpDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays < 0) return "Follow up overdue";
-    if (diffDays === 0) return "Follow up today";
-    if (diffDays === 1) return "Follow up tomorrow";
-    return `Follow up in ${diffDays} days`;
-  })() : null;
+  const matchTone =
+    matchScore >= 80
+      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+      : matchScore >= 60
+        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+        : "bg-red-500/10 text-red-700 dark:text-red-400";
+  const followUp = followUpState(card.follow_up_date);
+  const meta = [card.location, card.salary_range].filter(Boolean).join(" · ");
 
   return (
     <div
@@ -76,9 +47,9 @@ export function KanbanCard({ card, accentColor, isRejected, onDelete, onClick }:
       {...attributes}
       {...listeners}
       onClick={() => { if (!isDragging && onClick) onClick(); }}
-      aria-label={`${card.company_name} — ${card.job_title}${matchScore > 0 ? `, ${matchScore}% match` : ""}`}
+      aria-label={`${card.company_name}, ${card.job_title}${matchScore > 0 ? `, ${matchScore}% match` : ""}`}
       className={[
-        "group relative rounded-xl bg-card border border-border p-4 cursor-grab active:cursor-grabbing transition-shadow hover:border-border hover:shadow-lg hover:shadow-black/20",
+        "group relative rounded-lg bg-card border border-border p-3 cursor-grab active:cursor-grabbing transition-shadow hover:shadow-md hover:shadow-black/5 dark:hover:border-foreground/20",
         isDragging ? "opacity-50" : "",
         isRejected ? "opacity-60" : "",
       ]
@@ -88,34 +59,48 @@ export function KanbanCard({ card, accentColor, isRejected, onDelete, onClick }:
       {onDelete && (
         <button
           onClick={(e) => { e.stopPropagation(); onDelete(); }}
-          className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-400 transition-all"
+          className="absolute top-2.5 right-2.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-all"
           aria-label="Delete application"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       )}
-      <p className="text-sm font-semibold text-foreground mb-0.5">{card.company_name}</p>
-      <p className="text-xs text-muted-foreground mb-2">{card.job_title}</p>
+      <div className="flex items-start gap-2.5 pr-5">
+        <span
+          aria-hidden="true"
+          className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground"
+        >
+          {card.company_name.trim().charAt(0).toUpperCase() || "?"}
+        </span>
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{card.company_name}</p>
+          <p className="text-xs text-muted-foreground">{card.job_title}</p>
+        </div>
+      </div>
 
-      <div className="flex flex-wrap gap-1.5 mb-2">
-        {matchBadge}
-        {card.location && (
-          <Badge className="bg-purple-500/15 text-purple-400 border-0 text-[10px]">
-            {card.location}
-          </Badge>
-        )}
-        {card.salary_range && (
-          <Badge className="bg-blue-500/15 text-blue-400 border-0 text-[10px]">
-            {card.salary_range}
-          </Badge>
+      {meta && <p className="mt-2 truncate text-xs text-muted-foreground">{meta}</p>}
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">{activityLabel(card)}</span>
+        {matchScore > 0 && (
+          <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${matchTone}`}>
+            {matchScore}%
+          </span>
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">{formatDate(card.applied_date || card.created_at)}</p>
-
-      {followUpText && (
-        <p className="text-xs text-red-400 font-medium mt-1.5">
-          ⏰ {followUpText}
+      {followUp && (
+        <p
+          className={`mt-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${
+            followUp.tone === "overdue"
+              ? "bg-red-500/10 text-red-700 dark:text-red-400"
+              : followUp.tone === "today"
+                ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                : "bg-muted text-muted-foreground"
+          }`}
+        >
+          <Bell className="size-3.5" aria-hidden="true" />
+          {followUp.label}
         </p>
       )}
     </div>

@@ -11,22 +11,22 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Get user's base CV ID
-  const { data: baseCV } = await supabase
+  // Tailored versions from every base CV the user has uploaded, so replacing
+  // the base CV doesn't hide earlier tailored versions.
+  const { data: baseCVs } = await supabase
     .from("base_cvs")
     .select("id")
-    .eq("user_id", user.id)
-    .eq("is_active", true)
-    .maybeSingle();
+    .eq("user_id", user.id);
 
-  if (!baseCV) {
+  const ids = (baseCVs || []).map((b) => b.id);
+  if (ids.length === 0) {
     return NextResponse.json({ tailored_cvs: [] });
   }
 
   const { data: tailoredCVs, error } = await supabase
     .from("tailored_cvs")
     .select("*")
-    .eq("base_cv_id", baseCV.id)
+    .in("base_cv_id", ids)
     .order("created_at", { ascending: false });
 
   if (error) {

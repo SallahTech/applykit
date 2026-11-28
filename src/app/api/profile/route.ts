@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { effectiveTailorsUsed } from "@/lib/validation";
 
 export async function GET() {
   const supabase = await createClient();
@@ -33,5 +34,7 @@ export async function GET() {
     profile = newProfile;
   }
 
-  return NextResponse.json({ profile });
+  return NextResponse.json({
+    profile: profile ? { ...profile, cv_tailors_used: effectiveTailorsUsed(profile) } : profile,
+  });
 }

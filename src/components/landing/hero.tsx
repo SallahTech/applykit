@@ -1,93 +1,36 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { SOCIAL_PROOF } from "@/lib/mock-data";
 import { HeroDemo } from "./hero-demo";
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-heading" className="relative overflow-hidden">
-      {/* Background glow effects */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[100px]" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/[0.08] rounded-full blur-[120px]" />
-      <div className="absolute top-1/2 right-1/4 w-[300px] h-[300px] bg-indigo-500/[0.06] rounded-full blur-[80px]" />
-
-      <div className="py-20 lg:py-32 px-4">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Left column */}
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <h1 id="hero-heading" className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-tight tracking-tight text-white">
-                One Resume.{" "}
-                <span className="gradient-text">Every Job</span>.
-                <br />
-                Rewritten by AI.
-              </h1>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <p className="text-lg text-[#94a3b8] max-w-xl mt-6 leading-relaxed">
-                Don&apos;t just tweak keywords — get a fully rewritten CV
-                matched to every job in seconds. Then track it all on one board.
-                No subscriptions. Ever.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
-              <div className="flex gap-4 mt-8">
-                <Link href="/tailor">
-                  <Button className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white px-8 py-6 text-base rounded-lg font-semibold">
-                    Start Free &rarr;
-                  </Button>
-                </Link>
-                <Button
-                  variant="ghost"
-                  className="border border-slate-700 text-slate-300 hover:bg-slate-800 px-8 py-6 text-base rounded-lg"
-                  onClick={() =>
-                    document
-                      .getElementById("how-it-works")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
-                >
-                  Watch How It Works
-                </Button>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              <div className="flex items-center gap-2 mt-8 text-sm text-[#7c8db5]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>{SOCIAL_PROOF.cvsTailored} CVs rewritten</span>
-                <span>·</span>
-                <span>No credit card needed</span>
-                <span>·</span>
-                <span>Pay once, own forever</span>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Right column - interactive demo */}
-          <HeroDemo />
+    <section aria-labelledby="hero-heading" className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pt-24">
+      <div>
+        <h1 id="hero-heading" className="max-w-[15ch] text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+          Tailor your CV to every job, without making anything up.
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          Paste a job description and ApplyKit rewrites your CV around it: a sharper
+          summary, the most relevant bullets first, the job&apos;s own wording. It only
+          uses what&apos;s already in your CV and tells you what&apos;s missing. Then track
+          every application on one board.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Link
+            href="/sign-up"
+            className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:-translate-y-px hover:bg-blue-700"
+          >
+            Start free
+          </Link>
+          <a href="#example" className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            See a full example
+          </a>
         </div>
+        <p className="mt-5 text-sm text-muted-foreground">
+          Free plan: 3 tailored CVs a month. No card needed. Paid plans are one-time payments.
+        </p>
       </div>
+
+      <HeroDemo />
     </section>
   );
 }

@@ -1,29 +1,28 @@
-import { Feature, Testimonial, PricingTier, CVData, Keyword, DemoResult, ExtractedJob, ApplicationCard, BoardColumn } from "@/types";
+import { Feature, PricingTier, CVData, Keyword, DemoResult, ExtractedJob, BoardColumn } from "@/types";
 
-export const SAMPLE_JOB_DESCRIPTION = `Software Engineer, Payments — Stripe
+export const SAMPLE_JOB_DESCRIPTION = `Software Engineer, Payments at Ledgerly
 
-We're looking for a Software Engineer to join our Payments team. You'll design and build the infrastructure that moves money across the internet.
+We're looking for a Software Engineer to join our Payments team and build the systems that move money for thousands of small businesses.
 
 Requirements:
 • 5+ years of experience in software engineering
 • Strong proficiency in TypeScript, React, and Node.js
-• Experience with payment systems and financial APIs
+• Experience with payment systems
+• API design and PostgreSQL
 • Understanding of distributed systems and high availability
-• Experience with PostgreSQL and API design
-• Knowledge of PCI compliance is a plus
-• Ruby experience is nice to have`;
+• PCI compliance knowledge is a plus
+• Ruby is nice to have`;
 
 export const DEMO_RESULTS: DemoResult = {
   bullets: [
-    "Architected high-throughput API infrastructure handling 10K+ requests/sec with 99.99% uptime",
-    "Designed and built payment processing module integrating Stripe APIs, reducing failed transactions by 35%",
-    "Implemented CI/CD pipeline with automated testing for payment flows, maintaining PCI compliance",
-    "Led development of financial analytics dashboard using React and TypeScript, serving 50K+ users",
+    "Developed the payment processing module for an e-commerce platform",
+    "Designed and built REST APIs handling 10K requests per second",
+    "Mentored 3 junior developers and conducted code reviews",
   ],
   changes: [
-    "Summary rewritten to emphasize payments and fintech experience",
-    "Payment processing bullet enhanced with metrics and Stripe-relevant keywords",
-    'Added "payment systems" and "financial APIs" to skills',
+    "Summary now leads with payments and API work",
+    "Payment module bullet moved to the top of its role",
+    "\"API design\" and \"payment systems\" added to skills, both backed by existing bullets",
   ],
 };
 
@@ -60,33 +59,12 @@ export const FEATURES: Feature[] = [
   },
 ];
 
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    name: "Sarah K.",
-    role: "Product Designer",
-    quote: "I tried three other tools that just highlighted keywords. ApplyKit actually rewrote my bullets and I went from 3% to 15% response rate in two weeks.",
-    initials: "SK",
-  },
-  {
-    name: "Marcus T.",
-    role: "Software Engineer",
-    quote: "Pasted a job link, got a fully rewritten CV in 10 seconds. Downloaded the PDF, applied, got the interview. No subscription needed — paid once and I'm set.",
-    initials: "MT",
-  },
-  {
-    name: "Priya R.",
-    role: "Data Analyst",
-    quote: "The Kanban board keeps me organized and the match scores tell me where to focus. Landed my role in 3 weeks. Best $19 I've spent on my career.",
-    initials: "PR",
-  },
-];
-
 export const PRICING_TIERS: PricingTier[] = [
   {
     name: "Free",
     price: "$0",
     priceLabel: "forever free",
-    description: "Try the full rewrite experience — no card required",
+    description: "Try it on a few real applications. No card needed.",
     features: [
       { text: "5 active applications", included: true },
       { text: "3 CV tailors/month", included: true },
@@ -102,7 +80,7 @@ export const PRICING_TIERS: PricingTier[] = [
     name: "Pro",
     price: "$19",
     priceLabel: "one-time payment",
-    description: "Unlimited rewrites for serious job seekers",
+    description: "Unlimited tailoring and tracking for an active job search.",
     features: [
       { text: "Unlimited applications", included: true },
       { text: "Unlimited CV tailoring", included: true },
@@ -113,13 +91,12 @@ export const PRICING_TIERS: PricingTier[] = [
     ],
     cta: "Get Pro",
     highlighted: true,
-    badge: "Most Popular",
   },
   {
     name: "Pro+",
     price: "$39",
     priceLabel: "one-time payment",
-    description: "Full toolkit with cover letters and interview prep",
+    description: "Everything in Pro, plus cover letters.",
     features: [
       { text: "Unlimited applications", included: true },
       { text: "Unlimited CV tailoring", included: true },
@@ -154,8 +131,8 @@ export const ORIGINAL_CV: CVData = {
       title: "Software Engineer",
       dateRange: "2020 - 2022",
       bullets: [
-        { text: "Developed payment processing module for e-commerce platform", enhanced: false },
         { text: "Implemented CI/CD pipeline reducing deployment time by 60%", enhanced: false },
+        { text: "Developed payment processing module for e-commerce platform", enhanced: false },
         { text: "Collaborated with product team on feature specifications", enhanced: false },
       ],
     },
@@ -172,29 +149,22 @@ export const ORIGINAL_CV: CVData = {
   ],
 };
 
+// Every change below rewords or reorders something already in ORIGINAL_CV.
+// Nothing is invented: no new numbers, tools or achievements.
 export const TAILORED_CV: CVData = {
   name: "Alex Chen",
   contact: "alex@email.com · San Francisco, CA · linkedin.com/in/alexchen",
   summary:
-    "Full stack engineer with 5 years of experience building scalable payment infrastructure and financial APIs. Expert in React, TypeScript, and Node.js with hands-on experience processing high-volume transactions. Proven track record of architecting reliable systems that handle millions in payment volume.",
+    "Full stack engineer with 5 years of experience in React, TypeScript and Node.js. Built a payment processing module for an e-commerce platform and REST APIs serving 10K requests per second.",
   experience: [
     {
       company: "TechCorp Inc.",
       title: "Senior Software Engineer",
       dateRange: "2022 - Present",
       bullets: [
-        {
-          text: "Architected high-throughput API infrastructure handling 10K+ requests/sec with 99.99% uptime, processing $2M+ in daily transaction volume",
-          enhanced: true,
-        },
-        {
-          text: "Led development of financial analytics dashboard using React and TypeScript, serving 50K+ business users",
-          enhanced: true,
-        },
-        {
-          text: "Mentored 3 junior developers and established code review standards for payment-critical code paths",
-          enhanced: false,
-        },
+        { text: "Designed and built REST APIs handling 10K requests per second", enhanced: true },
+        { text: "Led development of customer-facing dashboard using React and TypeScript", enhanced: false },
+        { text: "Mentored 3 junior developers and conducted code reviews", enhanced: false },
       ],
     },
     {
@@ -202,63 +172,40 @@ export const TAILORED_CV: CVData = {
       title: "Software Engineer",
       dateRange: "2020 - 2022",
       bullets: [
-        {
-          text: "Designed and built payment processing module integrating Stripe APIs, reducing failed transactions by 35% and increasing conversion by 12%",
-          enhanced: true,
-        },
-        {
-          text: "Implemented CI/CD pipeline with automated testing for payment flows, reducing deployment time by 60% while maintaining PCI compliance",
-          enhanced: true,
-        },
-        {
-          text: "Collaborated with product and compliance teams on payment feature specifications",
-          enhanced: false,
-        },
+        { text: "Developed the payment processing module for an e-commerce platform", enhanced: true },
+        { text: "Implemented CI/CD pipeline reducing deployment time by 60%", enhanced: false },
+        { text: "Collaborated with product team on feature specifications", enhanced: false },
       ],
     },
   ],
   skills: [
-    { name: "React", status: "matched" },
     { name: "TypeScript", status: "matched" },
+    { name: "React", status: "matched" },
     { name: "Node.js", status: "matched" },
     { name: "PostgreSQL", status: "matched" },
-    { name: "AWS", status: "matched" },
+    { name: "API design", status: "added" },
+    { name: "Payment systems", status: "added" },
+    { name: "AWS", status: "default" },
     { name: "Docker", status: "default" },
-    { name: "GraphQL", status: "matched" },
+    { name: "GraphQL", status: "default" },
     { name: "Python", status: "default" },
-    { name: "Payment Systems", status: "added" },
-    { name: "Financial APIs", status: "added" },
-    { name: "PCI Compliance", status: "added" },
   ],
 };
 
 export const KEYWORDS: Keyword[] = [
-  { text: "payments", found: true },
   { text: "TypeScript", found: true },
   { text: "React", found: true },
+  { text: "Node.js", found: true },
+  { text: "payment systems", found: true },
   { text: "API design", found: true },
-  { text: "scalability", found: true },
-  { text: "financial", found: true },
-  { text: "compliance", found: true },
+  { text: "PostgreSQL", found: true },
   { text: "distributed systems", found: false },
-  { text: "high availability", found: true },
+  { text: "high availability", found: false },
+  { text: "PCI compliance", found: false },
   { text: "Ruby", found: false },
 ];
 
-export const SOCIAL_PROOF = {
-  cvsTailored: "12,847",
-  avgMatchScore: "89%",
-  subscriptions: "0",
-};
-
-export const TRUSTED_COMPANIES = [
-  "Stripe",
-  "Vercel",
-  "Shopify",
-  "Linear",
-  "Supabase",
-  "Figma",
-];
+export const DEMO_SCORES = { before: 48, after: 71 };
 
 export const CV_CHANGES: string[] = [
   "Summary rewritten to emphasize payments and fintech experience",
@@ -293,33 +240,6 @@ export const BOARD_COLUMNS: BoardColumn[] = [
   { id: "accepted", name: "Accepted" },
 ];
 
-export const BOARD_CARDS: Record<string, ApplicationCard[]> = {
-  saved: [
-    { id: "1", company: "Vercel", title: "Senior Frontend Engineer", matchScore: 92, location: "Remote", date: "Saved 2 days ago" },
-    { id: "2", company: "Linear", title: "Full Stack Engineer", matchScore: 87, location: "Remote", date: "Saved 3 days ago" },
-    { id: "3", company: "Notion", title: "Product Engineer", matchScore: 71, salary: "$160-190k", date: "Saved 5 days ago" },
-  ],
-  applied: [
-    { id: "4", company: "Stripe", title: "Software Engineer, Payments", matchScore: 89, salary: "$180-220k", date: "Applied Mar 18", followUp: "Follow up tomorrow" },
-    { id: "5", company: "Supabase", title: "Backend Engineer", matchScore: 85, location: "Remote", date: "Applied Mar 20" },
-    { id: "6", company: "Figma", title: "Frontend Developer", matchScore: 76, date: "Applied Mar 15", followUp: "Follow up overdue" },
-  ],
-  "phone-screen": [
-    { id: "7", company: "Shopify", title: "Senior Developer", matchScore: 91, location: "Remote", date: "Screen on Mar 24" },
-    { id: "8", company: "Planetscale", title: "Software Engineer", matchScore: 83, date: "Screen completed Mar 19" },
-  ],
-  interview: [
-    { id: "9", company: "Resend", title: "Full Stack Engineer", matchScore: 88, salary: "$150-180k", date: "Technical round Mar 25" },
-  ],
-  offer: [
-    { id: "10", company: "Railway", title: "Platform Engineer", matchScore: 0, salary: "$165k + equity", location: "Remote", date: "Offer received Mar 20" },
-  ],
-  rejected: [
-    { id: "11", company: "Netflix", title: "Senior SWE", matchScore: 54, date: "Rejected Mar 17" },
-    { id: "12", company: "Meta", title: "Production Engineer", matchScore: 62, date: "Rejected Mar 14" },
-  ],
-  accepted: [],
-};
 
 export const COLUMN_ACCENTS: Record<string, string> = {
   saved: "transparent",

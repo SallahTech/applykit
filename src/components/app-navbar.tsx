@@ -3,10 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, LogOut, Settings, BarChart3 } from "lucide-react";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/landing/theme-toggle";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -72,16 +72,13 @@ export function AppNavbar() {
         scrolled ? "bg-background/80 backdrop-blur-lg" : "bg-transparent"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div className="px-4 sm:px-6 flex items-center justify-between h-16">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
+        <Link href="/board" className="flex items-center gap-2 font-semibold tracking-tight">
+          <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
             A
-          </div>
-          <span className="text-lg font-semibold">
-            <span className="text-foreground">Apply</span>
-            <span className="text-[#3b82f6]">Kit</span>
           </span>
+          ApplyKit
         </Link>
 
         {/* Center nav links (desktop) */}
@@ -135,23 +132,16 @@ export function AppNavbar() {
         <div className="hidden md:flex items-center gap-3">
           {user ? (
             <>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-border text-muted-foreground hover:bg-muted"
-                onClick={() => toast("Coming soon!")}
-              >
-                Import Jobs
-              </Button>
+              <ThemeToggle />
               <Link href="/tailor">
-                <Button size="sm" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
                   + New Application
                 </Button>
               </Link>
               <div className="ml-2 pl-2 border-l border-border relative" ref={avatarRef}>
                 <button
                   onClick={() => setAvatarOpen((prev) => !prev)}
-                  className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-background"
+                  className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-background"
                 >
                   {userInitial}
                 </button>
@@ -177,7 +167,7 @@ export function AppNavbar() {
                     <div className="h-px bg-border my-1" />
                     <button
                       onClick={() => { setAvatarOpen(false); handleSignOut(); }}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-muted/50 transition-colors w-full text-left"
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-muted/50 transition-colors w-full text-left"
                     >
                       <LogOut className="w-4 h-4" />
                       Sign Out
@@ -261,19 +251,8 @@ export function AppNavbar() {
               <div className="border-t border-border my-4" />
 
               <div className="flex flex-col gap-3">
-                <Button
-                  variant="outline"
-                  className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground bg-transparent"
-                  onClick={() => {
-                    setOpen(false);
-                    toast("Coming soon!");
-                  }}
-                >
-                  Import Jobs
-                </Button>
-
                 <Link href="/tailor" onClick={() => setOpen(false)}>
-                  <Button className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 transition border-0">
+                  <Button className="w-full bg-blue-600 text-white hover:bg-blue-700 border-0">
                     + New Application
                   </Button>
                 </Link>
@@ -284,7 +263,7 @@ export function AppNavbar() {
                   <div className="border-t border-border my-2 pt-2">
                     <button
                       onClick={() => { handleSignOut(); setOpen(false); }}
-                      className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-muted/50 transition-colors"
+                      className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-600 dark:text-red-400 hover:bg-muted/50 transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       Sign Out

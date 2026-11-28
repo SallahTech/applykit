@@ -1,5 +1,7 @@
 "use client";
 
+import { Logo } from "@/components/landing/logo";
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -69,26 +71,19 @@ export default function ResetPasswordPage() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-[440px]"
       >
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-            <span className="text-white font-extrabold text-sm">A</span>
-          </div>
-          <span className="text-xl font-extrabold tracking-tight">
-            <span className="text-foreground">Apply</span>
-            <span className="text-blue-400">Kit</span>
-          </span>
+        <div className="mb-2 flex justify-center text-lg">
+          <Logo />
         </div>
         <p className="text-sm text-muted-foreground text-center mb-8">
           Tailor your CV. Track your application. Land the job.
         </p>
 
         {/* Card */}
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-2xl shadow-black/10">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
           {success ? (
             <div className="text-center py-4">
               <div className="w-14 h-14 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-7 h-7 text-emerald-400" />
+                <CheckCircle className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
               </div>
               <h1 className="text-2xl font-bold text-foreground mb-2">Password updated</h1>
               <p className="text-sm text-muted-foreground">
@@ -111,7 +106,7 @@ export default function ResetPasswordPage() {
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
+                      placeholder="At least 6 characters"
                       className="bg-muted/40 border-border text-foreground h-11 rounded-lg pr-10"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -133,7 +128,7 @@ export default function ResetPasswordPage() {
                   <Input
                     id="confirm-password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
+                    placeholder="At least 6 characters"
                     className="bg-muted/40 border-border text-foreground h-11 rounded-lg"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -143,14 +138,14 @@ export default function ResetPasswordPage() {
               </div>
 
               <Button
-                className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white h-11 font-semibold mt-6 rounded-xl shadow-lg shadow-blue-500/20"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white h-11 font-semibold mt-6 rounded-xl shadow-sm shadow-blue-600/20"
                 onClick={handleSubmit}
                 disabled={loading}
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Update Password"}
               </Button>
 
-              {error && <p className="text-sm text-red-400 mt-3 text-center" aria-live="polite">{error}</p>}
+              {error && <p className="text-sm text-red-600 dark:text-red-400 mt-3 text-center" aria-live="polite">{error}</p>}
             </>
           )}
         </div>

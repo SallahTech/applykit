@@ -65,7 +65,7 @@ export function CVUpload({ currentCV, onCVReady }: CVUploadProps) {
     <>
       {uploading && (
         <div className="border-2 border-dashed border-blue-500/50 rounded-xl p-6 text-center">
-          <Loader2 className="w-8 h-8 text-blue-400 mx-auto mb-2 animate-spin" />
+          <Loader2 className="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-2 animate-spin" />
           <p className="text-sm text-muted-foreground">Parsing your CV...</p>
         </div>
       )}
@@ -73,7 +73,7 @@ export function CVUpload({ currentCV, onCVReady }: CVUploadProps) {
       {!uploading && currentCV && (
         <div className="bg-emerald-500/8 border border-emerald-500/15 rounded-xl p-3.5 flex items-center gap-3">
           <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
-            <Check className="w-3.5 h-3.5 text-emerald-400" />
+            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           </div>
           <span className="text-sm text-muted-foreground flex-1">
             Using base CV:{" "}
@@ -83,7 +83,7 @@ export function CVUpload({ currentCV, onCVReady }: CVUploadProps) {
           </span>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="text-blue-400 hover:text-blue-300 text-sm transition-colors"
+            className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm transition-colors"
           >
             Change
           </button>

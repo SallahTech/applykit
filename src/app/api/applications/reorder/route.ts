@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { APPLICATION_STATUSES, type ApplicationStatus } from "@/lib/validation";
+
+type ReorderUpdate = { id: string; status: ApplicationStatus; board_position: number };
 
 export async function PATCH(request: NextRequest) {
   const supabase = await createClient();
@@ -9,14 +12,28 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { updates } = await request.json();
+  const payload = await request.json().catch(() => null);
+  const rawUpdates: unknown = payload?.updates;
 
-  if (!Array.isArray(updates) || updates.length === 0) {
+  if (!Array.isArray(rawUpdates) || rawUpdates.length === 0 || rawUpdates.length > 500) {
     return NextResponse.json({ error: "Updates array is required" }, { status: 400 });
   }
 
+  const valid = rawUpdates.every(
+    (u) =>
+      u &&
+      typeof u.id === "string" &&
+      APPLICATION_STATUSES.includes(u.status) &&
+      Number.isInteger(u.board_position) &&
+      u.board_position >= 0
+  );
+  if (!valid) {
+    return NextResponse.json({ error: "Invalid update" }, { status: 400 });
+  }
+  const updates = rawUpdates as ReorderUpdate[];
+
   // Verify all IDs belong to the user
-  const ids = updates.map((u: any) => u.id);
+  const ids = updates.map((u) => u.id);
   const { data: existingApps, error: verifyError } = await supabase
     .from("applications")
     .select("id")
@@ -35,7 +52,7 @@ export async function PATCH(request: NextRequest) {
     .in("id", ids);
 
   if (currentApps) {
-    const movingToActive = updates.some((update: any) => {
+    const movingToActive = updates.some((update) => {
       const current = currentApps.find((a) => a.id === update.id);
       if (!current) return false;
       return inactiveStatuses.includes(current.status) && !inactiveStatuses.includes(update.status);
@@ -67,7 +84,7 @@ export async function PATCH(request: NextRequest) {
 
   // Apply updates
   for (const update of updates) {
-    await supabase
+    const { error: updateError } = await supabase
       .from("applications")
       .update({
         status: update.status,
@@ -76,6 +93,17 @@ export async function PATCH(request: NextRequest) {
       })
       .eq("id", update.id)
       .eq("user_id", user.id);
+    if (updateError) {
+      const limit = updateError.message.includes("APPLICATION_LIMIT");
+      return NextResponse.json(
+        {
+          error: limit
+            ? "Application limit reached. Upgrade to Pro for unlimited applications."
+            : "Failed to save the new order",
+        },
+        { status: limit ? 403 : 500 }
+      );
+    }
   }
 
   return NextResponse.json({ success: true });

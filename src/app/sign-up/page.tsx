@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/landing/logo";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
@@ -61,28 +62,21 @@ export default function SignUpPage() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-[440px]"
       >
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-            <span className="text-white font-extrabold text-sm">A</span>
-          </div>
-          <span className="text-xl font-extrabold tracking-tight">
-            <span className="text-foreground">Apply</span>
-            <span className="text-blue-400">Kit</span>
-          </span>
+        <div className="mb-2 flex justify-center text-lg">
+          <Logo />
         </div>
         <p className="text-sm text-muted-foreground text-center mb-8">
           Tailor your CV. Track your application. Land the job.
         </p>
 
         {/* Card */}
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-2xl shadow-black/10">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
           <h1 className="text-2xl font-bold text-foreground mb-1">Create your account</h1>
           <p className="text-sm text-muted-foreground mb-6">Start tailoring your CV in seconds</p>
 
           {confirmEmail ? (
             <div className="text-center py-8">
-              <Mail className="w-12 h-12 text-blue-400 mx-auto mb-4" />
+              <Mail className="w-12 h-12 text-blue-600 dark:text-blue-400 mx-auto mb-4" />
               <h2 className="text-xl font-bold text-foreground mb-2">Check your email</h2>
               <p className="text-sm text-muted-foreground mb-4">
                 We sent a confirmation link to <strong className="text-foreground">{email}</strong>
@@ -91,7 +85,7 @@ export default function SignUpPage() {
                 Didn&apos;t get it?{" "}
                 <button
                   onClick={() => supabase.auth.resend({ type: "signup", email })}
-                  className="text-blue-400 hover:text-blue-300 transition-colors"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                 >
                   Resend
                 </button>
@@ -103,11 +97,11 @@ export default function SignUpPage() {
               <div className="space-y-4">
                 <div>
                   <label htmlFor="name" className="text-xs font-medium text-muted-foreground mb-1.5 block">Full Name</label>
-                  <Input id="name" placeholder="Alex Chen" className="bg-muted/40 border-border text-foreground h-11 rounded-lg" value={name} onChange={(e) => setName(e.target.value)} />
+                  <Input id="name" autoComplete="name" placeholder="Your name" className="bg-muted/40 border-border text-foreground h-11 rounded-lg" value={name} onChange={(e) => setName(e.target.value)} />
                 </div>
                 <div>
                   <label htmlFor="email" className="text-xs font-medium text-muted-foreground mb-1.5 block">Email</label>
-                  <Input id="email" type="email" placeholder="alex@email.com" className="bg-muted/40 border-border text-foreground h-11 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" className="bg-muted/40 border-border text-foreground h-11 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
                 <div>
                   <label htmlFor="password" className="text-xs font-medium text-muted-foreground mb-1.5 block">Password</label>
@@ -115,7 +109,8 @@ export default function SignUpPage() {
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
+                      placeholder="At least 6 characters"
+                      autoComplete="new-password"
                       className="bg-muted/40 border-border text-foreground h-11 rounded-lg pr-10"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -134,14 +129,14 @@ export default function SignUpPage() {
 
               {/* Submit */}
               <Button
-                className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white h-11 font-semibold mt-6 rounded-xl shadow-lg shadow-blue-500/20"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white h-11 font-semibold mt-6 rounded-xl shadow-sm shadow-blue-600/20"
                 onClick={handleSubmit}
                 disabled={loading}
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Account"}
               </Button>
 
-              {error && <p className="text-sm text-red-400 mt-3 text-center" aria-live="polite">{error}</p>}
+              {error && <p className="text-sm text-red-600 dark:text-red-400 mt-3 text-center" aria-live="polite">{error}</p>}
             </>
           )}
         </div>
@@ -149,7 +144,7 @@ export default function SignUpPage() {
         {/* Footer link */}
         <p className="text-sm text-muted-foreground text-center mt-6">
           Already have an account?{" "}
-          <Link href="/sign-in" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+          <Link href="/sign-in" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition-colors">
             Sign in
           </Link>
         </p>

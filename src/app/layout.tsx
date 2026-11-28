@@ -12,7 +12,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "ApplyKit — AI Resume Tailoring & Job Application Tracker",
+  title: "ApplyKit: AI CV tailoring and job application tracker",
   description:
     "Tailor your resume to every job description in seconds with AI. Track applications on a Kanban board, boost your match score, and land more interviews. Free to start.",
   keywords: [
@@ -42,14 +42,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://tailormicv.com"),
   openGraph: {
     type: "website",
-    title: "ApplyKit — AI Resume Tailoring & Job Application Tracker",
+    title: "ApplyKit: AI CV tailoring and job application tracker",
     description:
       "Tailor your resume to every job description in seconds with AI. Track applications, boost your match score, and land more interviews.",
     siteName: "ApplyKit",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ApplyKit — AI Resume Tailoring & Job Application Tracker",
+    title: "ApplyKit: AI CV tailoring and job application tracker",
     description:
       "Tailor your resume to every job description in seconds with AI. Track applications, boost your match score, and land more interviews.",
   },
@@ -65,7 +65,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("applykit-theme-v2")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}`,
+          }}
+        />
+      </head>
       <body className={`${dmSans.variable} font-sans antialiased`}>
         <ThemeProvider>
           <PreferencesProvider>

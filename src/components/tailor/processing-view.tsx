@@ -57,7 +57,7 @@ export function ProcessingView({ jobDescription, onComplete, onError }: Processi
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <Loader2 className="animate-spin w-10 h-10 text-blue-400 mb-4" />
+      <Loader2 className="animate-spin w-10 h-10 text-blue-600 dark:text-blue-400 mb-4" />
 
       <p className="text-lg text-foreground/80 mb-2">
         {statusText}
@@ -69,7 +69,7 @@ export function ProcessingView({ jobDescription, onComplete, onError }: Processi
 
       <div className="w-64 h-2 bg-muted rounded-full mt-6 overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
+          className="h-full bg-blue-600 rounded-full"
           initial={{ width: "0%" }}
           animate={{ width: "90%" }}
           transition={{ duration: 15, ease: "easeOut" }}

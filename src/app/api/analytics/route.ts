@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { effectiveTailorsUsed } from "@/lib/validation";
 
 export async function GET() {
   const supabase = await createClient();
@@ -58,15 +59,22 @@ export async function GET() {
   // Fetch profile for usage stats
   const { data: profile } = await supabase
     .from("profiles")
-    .select("cv_tailors_used, cv_tailors_limit, applications_limit, plan")
+    .select("cv_tailors_used, cv_tailors_period, cv_tailors_limit, applications_limit, plan")
     .eq("id", user.id)
     .single();
 
   // Fetch tailored CVs count
-  const { count: tailoredCount } = await supabase
-    .from("tailored_cvs")
-    .select("*", { count: "exact", head: true })
-    .eq("base_cv_id", user.id);
+  const { data: baseCVs } = await supabase
+    .from("base_cvs")
+    .select("id")
+    .eq("user_id", user.id);
+  const baseCvIds = (baseCVs || []).map((b) => b.id);
+  const { count: tailoredCount } = baseCvIds.length
+    ? await supabase
+        .from("tailored_cvs")
+        .select("*", { count: "exact", head: true })
+        .in("base_cv_id", baseCvIds)
+    : { count: 0 };
 
   return NextResponse.json({
     total_applications: apps.length,
@@ -74,7 +82,7 @@ export async function GET() {
     score_ranges: scoreRanges,
     avg_match_score: avgScore,
     timeline,
-    profile: profile || null,
+    profile: profile ? { ...profile, cv_tailors_used: effectiveTailorsUsed(profile) } : null,
     tailored_cvs_count: tailoredCount || 0,
   });
 }

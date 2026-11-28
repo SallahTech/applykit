@@ -1,19 +1,17 @@
 import { Navbar } from "@/components/landing/navbar";
 import { Hero } from "@/components/landing/hero";
-import { TrustedBy } from "@/components/landing/trusted-by";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { CVDemo } from "@/components/landing/cv-demo";
 import { Features } from "@/components/landing/features";
-import { Testimonials } from "@/components/landing/testimonials";
 import { Pricing } from "@/components/landing/pricing";
 import { FinalCTA } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "ApplyKit — AI Rewrites Your Resume for Every Job",
+  title: "ApplyKit: tailor your CV to every job",
   description:
-    "Other tools suggest keywords. ApplyKit fully rewrites your CV for every job description with AI. Track applications on a Kanban board, download ATS-ready PDFs, and pay once — no subscription. Free to start.",
+    "Paste a job description and ApplyKit rewrites your CV around it, using only what's already on it. Track every application on one board. Free to start, one-time payment to upgrade.",
   alternates: {
     canonical: "https://tailormicv.com",
   },
@@ -33,13 +31,13 @@ export default function Home() {
         "@type": "Offer",
         price: "0",
         priceCurrency: "USD",
-        description: "Free plan — 5 active applications, 3 CV tailors/month",
+        description: "Free plan: 5 active applications, 3 CV tailors a month",
       },
       {
         "@type": "Offer",
         price: "19",
         priceCurrency: "USD",
-        description: "Pro plan — unlimited applications and CV tailoring",
+        description: "Pro plan: unlimited applications and CV tailoring",
       },
     ],
     featureList: [
@@ -54,7 +52,7 @@ export default function Home() {
   };
 
   return (
-    <div className="dark bg-[#0f172a] text-[#f1f5f9]">
+    <div className="min-h-screen bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -62,11 +60,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <TrustedBy />
-        <HowItWorks />
         <CVDemo />
+        <HowItWorks />
         <Features />
-        <Testimonials />
         <Pricing />
         <FinalCTA />
       </main>

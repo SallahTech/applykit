@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Check, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import type { Profile } from "@/lib/supabase/db-types";
 
 export function PlanSection() {
@@ -100,16 +99,13 @@ export function PlanSection() {
               </li>
             ))}
           </ul>
-          <Button
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white mt-4"
-            onClick={() => toast("Coming soon!")}
-          >
-            Upgrade to Pro
+          <Button className="w-full bg-blue-600 text-white mt-4" disabled>
+            Payments coming soon
           </Button>
         </div>
 
         {/* Pro+ card */}
-        <div className="rounded-xl border border-purple-500/30 bg-purple-500/5 p-6">
+        <div className="rounded-xl border border-border bg-card p-6">
           <p className="text-lg font-bold text-foreground mb-1">Pro+</p>
           <p className="mb-4">
             <span className="text-3xl font-extrabold text-foreground">$39</span>
@@ -119,8 +115,6 @@ export function PlanSection() {
             {[
               "Everything in Pro",
               "Cover letter generation",
-              "LinkedIn optimization",
-              "Interview prep notes",
             ].map((feature) => (
               <li key={feature} className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-green-500" />
@@ -128,11 +122,8 @@ export function PlanSection() {
               </li>
             ))}
           </ul>
-          <Button
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white mt-4"
-            onClick={() => toast("Coming soon!")}
-          >
-            Upgrade to Pro+
+          <Button className="w-full bg-blue-600 text-white mt-4" disabled>
+            Payments coming soon
           </Button>
         </div>
       </div>

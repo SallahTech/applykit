@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { parseApplicationUpdate, parseMatchScore } from "@/lib/validation";
 
 export async function GET() {
   const supabase = await createClient();
@@ -30,10 +31,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const raw = await request.json().catch(() => null);
+  const parsed = parseApplicationUpdate(raw);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const body = parsed.data;
 
-  // Validate required fields
-  if (!body.company_name?.trim() || !body.job_title?.trim()) {
+  if (!body.company_name || !body.job_title) {
     return NextResponse.json({ error: "Company name and job title are required" }, { status: 400 });
   }
 
@@ -76,23 +81,32 @@ export async function POST(request: NextRequest) {
     .from("applications")
     .insert({
       user_id: user.id,
-      company_name: body.company_name.trim(),
-      job_title: body.job_title.trim(),
-      job_url: body.job_url || null,
-      job_description: body.job_description || null,
+      company_name: body.company_name,
+      job_title: body.job_title,
+      job_url: body.job_url ?? null,
+      job_description: body.job_description ?? null,
       status,
-      match_score: body.match_score || null,
-      salary_range: body.salary_range || null,
-      location: body.location || null,
-      applied_date: body.applied_date || null,
-      notes: body.notes || null,
+      match_score: parseMatchScore((raw as Record<string, unknown>)?.match_score),
+      salary_range: body.salary_range ?? null,
+      location: body.location ?? null,
+      applied_date: body.applied_date ?? null,
+      follow_up_date: body.follow_up_date ?? null,
+      notes: body.notes ?? null,
+      contact_name: body.contact_name ?? null,
+      contact_email: body.contact_email ?? null,
       board_position: nextPosition,
     })
     .select()
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error.message.includes("APPLICATION_LIMIT")) {
+      return NextResponse.json(
+        { error: "Application limit reached. Upgrade to Pro for unlimited applications." },
+        { status: 403 }
+      );
+    }
+    return NextResponse.json({ error: "Failed to create application" }, { status: 500 });
   }
 
   return NextResponse.json({ application }, { status: 201 });

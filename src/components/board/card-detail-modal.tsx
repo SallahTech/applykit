@@ -36,6 +36,8 @@ export function CardDetailModal({
   const [notes, setNotes] = useState(application.notes || "");
   const [contactName, setContactName] = useState(application.contact_name || "");
   const [contactEmail, setContactEmail] = useState(application.contact_email || "");
+  const [appliedDate, setAppliedDate] = useState(application.applied_date?.slice(0, 10) || "");
+  const [followUpDate, setFollowUpDate] = useState(application.follow_up_date?.slice(0, 10) || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,6 +61,8 @@ export function CardDetailModal({
           notes: notes.trim() || null,
           contact_name: contactName.trim() || null,
           contact_email: contactEmail.trim() || null,
+          applied_date: appliedDate || null,
+          follow_up_date: followUpDate || null,
         }),
       });
 
@@ -140,6 +144,34 @@ export function CardDetailModal({
             </div>
           </div>
 
+          {/* Dates */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="cd-applied" className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                Applied on
+              </label>
+              <Input
+                id="cd-applied"
+                type="date"
+                value={appliedDate}
+                onChange={(e) => setAppliedDate(e.target.value)}
+                className="bg-muted/40 border-border text-foreground dark:[color-scheme:dark]"
+              />
+            </div>
+            <div>
+              <label htmlFor="cd-followup" className="text-xs font-medium text-muted-foreground mb-1.5 block">
+                Follow up on
+              </label>
+              <Input
+                id="cd-followup"
+                type="date"
+                value={followUpDate}
+                onChange={(e) => setFollowUpDate(e.target.value)}
+                className="bg-muted/40 border-border text-foreground dark:[color-scheme:dark]"
+              />
+            </div>
+          </div>
+
           {/* Job URL */}
           <div>
             <label htmlFor="cd-url" className="text-xs font-medium text-muted-foreground mb-1.5 block">
@@ -159,7 +191,7 @@ export function CardDetailModal({
             <details className="group">
               <summary className="flex items-center justify-between cursor-pointer select-none">
                 <span className="text-xs font-medium text-muted-foreground">Job Description</span>
-                <span className="text-xs text-blue-400">
+                <span className="text-xs text-blue-600 dark:text-blue-400">
                   <span className="group-open:hidden">Show</span>
                   <span className="hidden group-open:inline">Hide</span>
                 </span>
@@ -220,8 +252,8 @@ export function CardDetailModal({
             <div className="bg-muted/30 rounded-lg p-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">Match Score</span>
               <span className={`text-sm font-semibold ${
-                application.match_score >= 70 ? "text-emerald-400" :
-                application.match_score >= 40 ? "text-amber-400" : "text-red-400"
+                application.match_score >= 70 ? "text-emerald-600 dark:text-emerald-400" :
+                application.match_score >= 40 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"
               }`}>
                 {application.match_score}%
               </span>
@@ -229,7 +261,7 @@ export function CardDetailModal({
           )}
 
           {error && (
-            <p className="text-sm text-red-400 text-center" aria-live="polite">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400 text-center" aria-live="polite">{error}</p>
           )}
 
           {/* Actions */}
@@ -243,7 +275,7 @@ export function CardDetailModal({
               Cancel
             </Button>
             <Button
-              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+              className="flex-1 bg-blue-600 text-white"
               onClick={handleSave}
               disabled={loading}
             >
