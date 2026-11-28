@@ -23,7 +23,7 @@ export function PlanSection() {
         }
         if (appsRes.ok) {
           const { applications } = await appsRes.json();
-          const active = applications.filter((a: any) => !["rejected", "accepted"].includes(a.status));
+          const active = applications.filter((a: { status: string }) => !["rejected", "accepted"].includes(a.status));
           setActiveCount(active.length);
         }
       } catch {} finally {
@@ -45,7 +45,7 @@ export function PlanSection() {
       <div className="rounded-xl border border-border bg-muted/30 p-6 mb-6">
         <div className="flex items-center gap-3 mb-4">
           <span className="bg-accent/60 text-muted-foreground text-xs px-3 py-1 rounded-full font-medium">
-            {profile?.plan ? profile.plan.charAt(0).toUpperCase() + profile.plan.slice(1).replace("_", " ") : "Free"} Plan
+            {profile?.plan && profile.plan !== "free" ? "Pro" : "Free"} plan
           </span>
           <span className="text-xs text-muted-foreground">Current</span>
         </div>
@@ -78,7 +78,7 @@ export function PlanSection() {
       </div>
 
       {/* Upgrade cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md sm:max-w-none">
         {/* Pro card */}
         <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-6">
           <p className="text-lg font-bold text-foreground mb-1">Pro</p>
@@ -88,33 +88,9 @@ export function PlanSection() {
           </p>
           <ul className="space-y-2 mb-4">
             {[
-              "Unlimited applications",
-              "Unlimited CV tailoring",
-              "Follow-up reminders",
-              "Analytics dashboard",
-            ].map((feature) => (
-              <li key={feature} className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-green-500" />
-                <span className="text-sm text-foreground/80">{feature}</span>
-              </li>
-            ))}
-          </ul>
-          <Button className="w-full bg-blue-600 text-white mt-4" disabled>
-            Payments coming soon
-          </Button>
-        </div>
-
-        {/* Pro+ card */}
-        <div className="rounded-xl border border-border bg-card p-6">
-          <p className="text-lg font-bold text-foreground mb-1">Pro+</p>
-          <p className="mb-4">
-            <span className="text-3xl font-extrabold text-foreground">$39</span>
-            <span className="text-sm text-muted-foreground ml-2">one-time</span>
-          </p>
-          <ul className="space-y-2 mb-4">
-            {[
-              "Everything in Pro",
-              "Cover letter generation",
+              "Unlimited active applications",
+              "Unlimited tailored CVs",
+              "Everything in Free",
             ].map((feature) => (
               <li key={feature} className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-green-500" />

@@ -8,6 +8,7 @@ export function Footer() {
         <nav aria-label="Footer" className="flex gap-6">
           <a href="#example" className="hover:text-foreground">Example</a>
           <a href="#pricing" className="hover:text-foreground">Pricing</a>
+          <a href="/privacy" className="hover:text-foreground">Privacy</a>
           <a href="/sign-in" className="hover:text-foreground">Sign in</a>
         </nav>
         <p>Built by Baboucarr (SallahTech) · © {new Date().getFullYear()}</p>

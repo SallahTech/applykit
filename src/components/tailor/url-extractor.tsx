@@ -27,14 +27,17 @@ interface JobMeta {
 
 interface UrlExtractorProps {
   onExtracted: (jobDescription: string, meta?: JobMeta) => void;
+  /** Switch the form to the "Paste Job Description" tab. */
+  onUsePaste?: () => void;
 }
 
-export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
+export function UrlExtractor({ onExtracted, onUsePaste }: UrlExtractorProps) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [extractedData, setExtractedData] = useState<ExtractedData | null>(
     null
   );
+  const [failure, setFailure] = useState<string | null>(null);
 
   async function handleExtract() {
     if (!url.trim()) {
@@ -44,6 +47,7 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
 
     setLoading(true);
     setExtractedData(null);
+    setFailure(null);
 
     try {
       const res = await fetch("/api/extract", {
@@ -69,9 +73,7 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
       });
       toast.success("Job details extracted!");
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Extraction failed";
-      toast.error(message);
+      setFailure(err instanceof Error ? err.message : "We couldn't read that page.");
     } finally {
       setLoading(false);
     }
@@ -85,8 +87,9 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
           <Lightbulb className="text-blue-600 dark:text-blue-400 w-3 h-3" />
         </div>
         <p className="text-xs text-blue-700/80 dark:text-blue-300/80 leading-relaxed">
-          Paste a link from LinkedIn, Indeed, Greenhouse, Lever, or any job
-          board. We&apos;ll extract the job description automatically.
+          Works best with company career pages (Greenhouse, Lever, Workable,
+          Ashby). LinkedIn and Indeed usually block this, so for those, copy
+          the description and use the Paste tab.
         </p>
       </div>
 
@@ -119,6 +122,22 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
           </Button>
         </div>
       </div>
+
+      {failure && (
+        <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
+          <p className="text-foreground">We couldn&apos;t read that page.</p>
+          <p className="mt-1 text-muted-foreground">{failure}</p>
+          {onUsePaste && (
+            <button
+              type="button"
+              onClick={onUsePaste}
+              className="mt-2 font-medium text-blue-600 hover:underline dark:text-blue-400"
+            >
+              Paste the description instead
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Extracted state */}
       {extractedData && (

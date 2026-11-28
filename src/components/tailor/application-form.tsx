@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useAppPath, useIsDemo } from "@/lib/demo/paths";
 import { motion } from "framer-motion";
 import { Bookmark, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -20,8 +21,10 @@ interface ApplicationFormProps {
 
 export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("url");
-  const [textValue, setTextValue] = useState(SAMPLE_JOB_DESCRIPTION);
+  const to = useAppPath();
+  const isDemo = useIsDemo();
+  const [activeTab, setActiveTab] = useState(isDemo ? "text" : "url");
+  const [textValue, setTextValue] = useState(isDemo ? SAMPLE_JOB_DESCRIPTION : "");
   const [extractedJobDescription, setExtractedJobDescription] = useState<string | null>(null);
   const [extractedMeta, setExtractedMeta] = useState<JobMeta | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,11 @@ export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
           <p className="text-sm text-muted-foreground mb-6">
             Paste a job URL or description and we&apos;ll tailor your CV in seconds.
           </p>
+          {isDemo && (
+            <p className="-mt-3 mb-6 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+              Demo: tailoring always returns the saved example for the Ledgerly job below.
+            </p>
+          )}
 
           {/* CV Status Bar */}
           <div className="mb-6">
@@ -107,7 +115,10 @@ export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
             </TabsList>
 
             <TabsContent value="url">
-              <UrlExtractor onExtracted={(jd, meta) => { setExtractedJobDescription(jd); if (meta) setExtractedMeta(meta); }} />
+              <UrlExtractor
+                onExtracted={(jd, meta) => { setExtractedJobDescription(jd); if (meta) setExtractedMeta(meta); }}
+                onUsePaste={() => setActiveTab("text")}
+              />
             </TabsContent>
 
             <TabsContent value="text">
@@ -176,7 +187,7 @@ export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
                 }
                 if (!res.ok) throw new Error();
                 toast.success("Job saved to your board!");
-                router.push("/board");
+                router.push(to("/board"));
               } catch {
                 toast.error("Failed to save. Please try again.");
               } finally {

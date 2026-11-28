@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { KanbanSquare, List } from "lucide-react";
 import { AppNavbar } from "@/components/app-navbar";
 import { KanbanBoard } from "@/components/board/kanban-board";
 import { BoardListView } from "@/components/board/board-list-view";
 import { usePreferences } from "@/components/preferences-provider";
-import type { Profile } from "@/lib/supabase/db-types";
+import type { Application, Profile } from "@/lib/supabase/db-types";
+import { followUpState } from "@/lib/dates";
 
 export default function BoardPage() {
   const { boardView, setBoardView } = usePreferences();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [activeCount, setActiveCount] = useState(0);
+  const [apps, setApps] = useState<Application[] | null>(null);
+  const handleApps = useCallback((next: Application[]) => setApps(next), []);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -23,19 +25,21 @@ export default function BoardPage() {
         }
       } catch {}
     }
-    async function fetchApplications() {
-      try {
-        const res = await fetch("/api/applications");
-        if (res.ok) {
-          const { applications } = await res.json();
-          const active = applications.filter((a: any) => !["rejected", "accepted"].includes(a.status));
-          setActiveCount(active.length);
-        }
-      } catch {}
-    }
     fetchProfile();
-    fetchApplications();
   }, []);
+
+  // One line that answers "what should I do today?"
+  const summary = useMemo(() => {
+    if (!apps) return null;
+    const active = apps.filter((a) => !["rejected", "accepted"].includes(a.status));
+    const interviewing = active.filter((a) => a.status === "phone-screen" || a.status === "interview").length;
+    const offers = active.filter((a) => a.status === "offer").length;
+    const due = active.filter((a) => {
+      const f = followUpState(a.follow_up_date);
+      return f && f.tone !== "upcoming";
+    }).length;
+    return { active: active.length, interviewing, offers, due };
+  }, [apps]);
 
   return (
     <>
@@ -46,10 +50,18 @@ export default function BoardPage() {
           <div className="flex justify-between items-center gap-4">
             <div className="flex items-baseline gap-3 min-w-0">
               <h1 className="text-xl font-bold text-foreground">Application Board</h1>
-              {profile && profile.plan === "free" && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {activeCount} of {profile.applications_limit} active applications on the free plan
-                </span>
+              {summary && (
+                <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums">
+                  <span>
+                    {summary.active} active
+                    {profile?.plan === "free" && ` of ${profile.applications_limit}`}
+                  </span>
+                  {summary.interviewing > 0 && <span>· {summary.interviewing} interviewing</span>}
+                  {summary.offers > 0 && <span>· {summary.offers} {summary.offers === 1 ? "offer" : "offers"}</span>}
+                  <span className={summary.due > 0 ? "font-medium text-amber-700 dark:text-amber-400" : ""}>
+                    · {summary.due === 0 ? "no follow-ups due" : `${summary.due} follow-up${summary.due === 1 ? "" : "s"} due`}
+                  </span>
+                </p>
               )}
             </div>
             <div className="flex items-center gap-3">
@@ -77,7 +89,11 @@ export default function BoardPage() {
 
         {/* Board */}
         <div className={`flex-1 min-h-0 ${boardView === "kanban" ? "" : "overflow-y-auto"}`}>
-          {boardView === "kanban" ? <KanbanBoard /> : <BoardListView />}
+          {boardView === "kanban" ? (
+            <KanbanBoard onApplicationsChange={handleApps} />
+          ) : (
+            <BoardListView onApplicationsChange={handleApps} />
+          )}
         </div>
       </main>
     </>

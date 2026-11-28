@@ -13,7 +13,6 @@ interface KanbanColumnProps {
   cards: Application[];
   accentColor: string;
   columnName: string;
-  onRename: (newName: string) => void;
   isOver?: boolean;
   onAddClick: () => void;
   onDeleteCard: (id: string) => void;
@@ -27,7 +26,6 @@ export function KanbanColumn({
   cards,
   accentColor,
   columnName,
-  onRename,
   isOver,
   onAddClick,
   onDeleteCard,
@@ -38,25 +36,6 @@ export function KanbanColumn({
   const [collapsed, setCollapsed] = useState(collapsible);
   const dotColor = accentColor === "transparent" ? "var(--muted-foreground)" : accentColor;
 
-  const [editing, setEditing] = useState(false);
-  const [editValue, setEditValue] = useState("");
-
-  function handleSave() {
-    if (editValue.trim() === "") {
-      setEditing(false);
-      return;
-    }
-    onRename(editValue.trim());
-    setEditing(false);
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
-      handleSave();
-    } else if (e.key === "Escape") {
-      setEditing(false);
-    }
-  }
 
   if (collapsed) {
     return (
@@ -97,29 +76,7 @@ export function KanbanColumn({
           className="size-2 shrink-0 rounded-full"
           style={{ background: dotColor }}
         />
-        {editing ? (
-          <input
-            value={editValue}
-            onChange={(e) => setEditValue(e.target.value)}
-            onBlur={handleSave}
-            onKeyDown={handleKeyDown}
-            autoFocus
-            maxLength={30}
-            className="bg-transparent border border-border rounded px-1.5 py-0.5 text-sm font-semibold text-foreground outline-none focus:border-blue-500 w-full"
-            aria-label="Rename column"
-          />
-        ) : (
-          <span
-            onDoubleClick={() => {
-              setEditing(true);
-              setEditValue(columnName);
-            }}
-            className="text-sm font-medium text-foreground cursor-pointer truncate"
-            title="Double-click to rename"
-          >
-            {columnName}
-          </span>
-        )}
+        <span className="text-sm font-medium text-foreground truncate">{columnName}</span>
         <span className="ml-auto text-xs tabular-nums text-muted-foreground">
           {cards.length}
         </span>

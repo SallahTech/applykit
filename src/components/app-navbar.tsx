@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Menu, LogOut, Settings, BarChart3 } from "lucide-react";
+import { Menu, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/landing/theme-toggle";
+import { useAppPath, useIsDemo } from "@/lib/demo/paths";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -21,6 +22,8 @@ export function AppNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const supabaseClient = createClient();
+  const isDemo = useIsDemo();
+  const to = useAppPath();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -74,7 +77,7 @@ export function AppNavbar() {
     >
       <div className="px-4 sm:px-6 flex items-center justify-between h-16">
         {/* Logo */}
-        <Link href="/board" className="flex items-center gap-2 font-semibold tracking-tight">
+        <Link href={to("/board")} className="flex items-center gap-2 font-semibold tracking-tight">
           <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
             A
           </span>
@@ -84,9 +87,9 @@ export function AppNavbar() {
         {/* Center nav links (desktop) */}
         <div className="hidden md:flex items-center gap-8">
           <Link
-            href="/board"
+            href={to("/board")}
             className={`text-sm transition-colors cursor-pointer ${
-              pathname === "/board"
+              pathname === to("/board")
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
@@ -95,20 +98,9 @@ export function AppNavbar() {
           </Link>
 
           <Link
-            href="/analytics"
+            href={to("/cv-manager")}
             className={`text-sm transition-colors cursor-pointer ${
-              pathname === "/analytics"
-                ? "text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Analytics
-          </Link>
-
-          <Link
-            href="/cv-manager"
-            className={`text-sm transition-colors cursor-pointer ${
-              pathname === "/cv-manager"
+              pathname === to("/cv-manager")
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
@@ -117,9 +109,9 @@ export function AppNavbar() {
           </Link>
 
           <Link
-            href="/settings"
+            href={to("/settings")}
             className={`text-sm transition-colors cursor-pointer ${
-              pathname === "/settings"
+              pathname === to("/settings")
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
@@ -130,10 +122,23 @@ export function AppNavbar() {
 
         {/* Right buttons (desktop) */}
         <div className="hidden md:flex items-center gap-3">
-          {user ? (
+          {isDemo ? (
+            <>
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                Demo · nothing is saved
+              </span>
+              <ThemeToggle />
+              <Link href={to("/tailor")}>
+                <Button size="sm" variant="outline">+ New Application</Button>
+              </Link>
+              <Link href="/sign-up">
+                <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Sign up free</Button>
+              </Link>
+            </>
+          ) : user ? (
             <>
               <ThemeToggle />
-              <Link href="/tailor">
+              <Link href={to("/tailor")}>
                 <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
                   + New Application
                 </Button>
@@ -156,11 +161,7 @@ export function AppNavbar() {
                       </p>
                     </div>
                     <div className="h-px bg-border my-1" />
-                    <Link href="/analytics" onClick={() => setAvatarOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-                      <BarChart3 className="w-4 h-4" />
-                      Analytics
-                    </Link>
-                    <Link href="/settings" onClick={() => setAvatarOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+                    <Link href={to("/settings")} onClick={() => setAvatarOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
                       <Settings className="w-4 h-4" />
                       Settings
                     </Link>
@@ -200,10 +201,10 @@ export function AppNavbar() {
             >
               <nav className="flex flex-col gap-4 mt-8">
                 <Link
-                  href="/board"
+                  href={to("/board")}
                   onClick={() => setOpen(false)}
                   className={`text-sm transition-colors cursor-pointer py-2 ${
-                    pathname === "/board"
+                    pathname === to("/board")
                       ? "text-foreground font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
@@ -212,22 +213,10 @@ export function AppNavbar() {
                 </Link>
 
                 <Link
-                  href="/analytics"
+                  href={to("/cv-manager")}
                   onClick={() => setOpen(false)}
                   className={`text-sm transition-colors cursor-pointer py-2 ${
-                    pathname === "/analytics"
-                      ? "text-foreground font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Analytics
-                </Link>
-
-                <Link
-                  href="/cv-manager"
-                  onClick={() => setOpen(false)}
-                  className={`text-sm transition-colors cursor-pointer py-2 ${
-                    pathname === "/cv-manager"
+                    pathname === to("/cv-manager")
                       ? "text-foreground font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
@@ -236,10 +225,10 @@ export function AppNavbar() {
                 </Link>
 
                 <Link
-                  href="/settings"
+                  href={to("/settings")}
                   onClick={() => setOpen(false)}
                   className={`text-sm transition-colors cursor-pointer py-2 ${
-                    pathname === "/settings"
+                    pathname === to("/settings")
                       ? "text-foreground font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
@@ -251,7 +240,7 @@ export function AppNavbar() {
               <div className="border-t border-border my-4" />
 
               <div className="flex flex-col gap-3">
-                <Link href="/tailor" onClick={() => setOpen(false)}>
+                <Link href={to("/tailor")} onClick={() => setOpen(false)}>
                   <Button className="w-full bg-blue-600 text-white hover:bg-blue-700 border-0">
                     + New Application
                   </Button>
