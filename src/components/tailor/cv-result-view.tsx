@@ -56,7 +56,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          company_name: jobMeta?.company || result.tailored.contact?.name || "Unknown Company",
+          company_name: jobMeta?.company || "Unknown Company",
           job_title: jobMeta?.position || "Position",
           status: "applied",
           match_score: result.match_score_after,
@@ -159,7 +159,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
             </Button>
             <Button
               size="sm"
-              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+              className="bg-blue-600 text-white"
               onClick={handleApplyAndTrack}
               disabled={applyLoading}
             >
@@ -175,7 +175,7 @@ export function CVResultView({ result: initialResult, jobDescription, jobMeta, o
         {/* Regenerate Overlay */}
         {regenerating && (
           <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
-            <Loader2 className="animate-spin w-8 h-8 text-blue-400 mb-3" />
+            <Loader2 className="animate-spin w-8 h-8 text-blue-600 dark:text-blue-400 mb-3" />
             <p className="text-muted-foreground">Re-tailoring your CV...</p>
           </div>
         )}

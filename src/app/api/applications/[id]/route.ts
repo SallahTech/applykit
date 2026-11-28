@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { parseApplicationUpdate } from "@/lib/validation";
 
 export async function PATCH(
   request: NextRequest,
@@ -13,7 +14,14 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const body = await request.json();
+  const parsed = parseApplicationUpdate(await request.json().catch(() => null));
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const body = parsed.data;
+  if (Object.keys(body).length === 0) {
+    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+  }
 
   // Plan limit check on status change from inactive to active
   if (body.status) {
@@ -63,7 +71,13 @@ export async function PATCH(
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error.message.includes("APPLICATION_LIMIT")) {
+      return NextResponse.json(
+        { error: "Application limit reached. Upgrade to Pro for unlimited applications." },
+        { status: 403 }
+      );
+    }
+    return NextResponse.json({ error: "Failed to update application" }, { status: 500 });
   }
 
   if (!application) {

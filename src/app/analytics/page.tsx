@@ -62,7 +62,7 @@ export default function AnalyticsPage() {
       <>
         <AppNavbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400" />
         </div>
       </>
     );
@@ -115,28 +115,28 @@ export default function AnalyticsPage() {
                 icon={<Briefcase className="w-5 h-5" />}
                 label="Total Applications"
                 value={data.total_applications}
-                color="text-blue-400"
+                color="text-blue-600 dark:text-blue-400"
                 bgColor="bg-blue-500/10"
               />
               <StatCard
                 icon={<Target className="w-5 h-5" />}
                 label="Avg Match Score"
                 value={data.avg_match_score != null ? `${data.avg_match_score}%` : "N/A"}
-                color="text-emerald-400"
+                color="text-emerald-600 dark:text-emerald-400"
                 bgColor="bg-emerald-500/10"
               />
               <StatCard
                 icon={<TrendingUp className="w-5 h-5" />}
                 label="Response Rate"
                 value={`${responseRate}%`}
-                color="text-purple-400"
+                color="text-purple-600 dark:text-purple-400"
                 bgColor="bg-purple-500/10"
               />
               <StatCard
                 icon={<FileText className="w-5 h-5" />}
                 label="CVs Tailored"
-                value={data.profile?.cv_tailors_used || 0}
-                color="text-amber-400"
+                value={data.tailored_cvs_count ?? 0}
+                color="text-amber-600 dark:text-amber-400"
                 bgColor="bg-amber-500/10"
               />
             </div>
@@ -145,7 +145,7 @@ export default function AnalyticsPage() {
               {/* Application Pipeline */}
               <div className="rounded-2xl border border-border bg-card p-6">
                 <div className="flex items-center gap-2 mb-6">
-                  <BarChart3 className="w-5 h-5 text-blue-400" />
+                  <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   <h2 className="text-lg font-semibold text-foreground">Application Pipeline</h2>
                 </div>
                 <div className="space-y-4">
@@ -175,7 +175,7 @@ export default function AnalyticsPage() {
               {/* Match Score Distribution */}
               <div className="rounded-2xl border border-border bg-card p-6">
                 <div className="flex items-center gap-2 mb-6">
-                  <Target className="w-5 h-5 text-emerald-400" />
+                  <Target className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <h2 className="text-lg font-semibold text-foreground">Match Score Distribution</h2>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -183,29 +183,29 @@ export default function AnalyticsPage() {
                     label="Strong (70%+)"
                     count={data.score_ranges.high}
                     total={data.total_applications}
-                    color="text-emerald-400"
-                    bgColor="bg-emerald-500/15"
+                    color="text-emerald-600 dark:text-emerald-400"
+                    bgColor="bg-muted/50"
                   />
                   <ScoreBlock
                     label="Medium (40-69%)"
                     count={data.score_ranges.medium}
                     total={data.total_applications}
-                    color="text-amber-400"
-                    bgColor="bg-amber-500/15"
+                    color="text-amber-600 dark:text-amber-400"
+                    bgColor="bg-muted/50"
                   />
                   <ScoreBlock
                     label="Low (<40%)"
                     count={data.score_ranges.low}
                     total={data.total_applications}
-                    color="text-red-400"
-                    bgColor="bg-red-500/15"
+                    color="text-red-600 dark:text-red-400"
+                    bgColor="bg-muted/50"
                   />
                   <ScoreBlock
-                    label="Not Scored"
+                    label="Not scored"
                     count={data.score_ranges.unscored}
                     total={data.total_applications}
-                    color="text-slate-400"
-                    bgColor="bg-slate-500/15"
+                    color="text-muted-foreground"
+                    bgColor="bg-muted/50"
                   />
                 </div>
 
@@ -300,7 +300,7 @@ function UsageBar({ label, used, limit }: { label: string; used: number; limit: 
     <div>
       <div className="flex items-center justify-between mb-1">
         <span className="text-xs text-muted-foreground">{label}</span>
-        <span className={`text-xs font-medium ${isNearLimit ? "text-amber-400" : "text-foreground"}`}>
+        <span className={`text-xs font-medium ${isNearLimit ? "text-amber-600 dark:text-amber-400" : "text-foreground"}`}>
           {used}{isUnlimited ? "" : ` / ${limit}`}
           {isUnlimited && <span className="text-muted-foreground/60 ml-1">(unlimited)</span>}
         </span>

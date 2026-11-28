@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAIProvider } from "@/lib/ai";
+import { effectiveTailorsUsed } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -14,9 +15,9 @@ export async function POST(request: NextRequest) {
 
   const { job_description, application_id } = await request.json();
 
-  if (!job_description || typeof job_description !== "string") {
+  if (!job_description || typeof job_description !== "string" || job_description.length > 50_000) {
     return NextResponse.json(
-      { error: "job_description is required and must be a non-empty string" },
+      { error: "job_description is required and must be under 50,000 characters" },
       { status: 400 }
     );
   }
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
   if (
     profile &&
     profile.plan === "free" &&
-    profile.cv_tailors_used >= profile.cv_tailors_limit
+    effectiveTailorsUsed(profile) >= profile.cv_tailors_limit
   ) {
     return NextResponse.json(
       { error: "CV tailor limit reached. Upgrade to Pro." },
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
     const result = await provider.tailorCV(baseCV.parsed_data, job_description);
 
     // Save to tailored_cvs
-    const { data: tailoredRecord } = await supabase
+    const { data: tailoredRecord, error: saveError } = await supabase
       .from("tailored_cvs")
       .insert({
         application_id: application_id || null,
@@ -72,14 +73,16 @@ export async function POST(request: NextRequest) {
       })
       .select()
       .single();
+    if (saveError) {
+      console.error("Failed to save tailored CV:", saveError.message);
+    }
 
-    // Increment usage
-    await supabase
-      .from("profiles")
-      .update({
-        cv_tailors_used: (profile?.cv_tailors_used || 0) + 1,
-      })
-      .eq("id", user.id);
+    // Count the tailor only after it succeeded. The database function does the
+    // check-and-increment atomically and resets the allowance each month.
+    const { error: usageError } = await supabase.rpc("consume_cv_tailor");
+    if (usageError) {
+      console.error("Failed to record CV tailor usage:", usageError.message);
+    }
 
     // Update application if linked
     if (application_id) {
@@ -90,7 +93,8 @@ export async function POST(request: NextRequest) {
           extracted_requirements: result.extracted_requirements,
           tailored_cv_id: tailoredRecord?.id,
         })
-        .eq("id", application_id);
+        .eq("id", application_id)
+        .eq("user_id", user.id);
     }
 
     return NextResponse.json({
@@ -109,8 +113,7 @@ export async function POST(request: NextRequest) {
     console.error("CV tailoring error:", err);
     return NextResponse.json(
       {
-        error:
-          err instanceof Error ? err.message : "An unexpected error occurred",
+        error: "Tailoring failed. Please try again.",
       },
       { status: 500 }
     );

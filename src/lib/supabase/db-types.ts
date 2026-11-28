@@ -3,6 +3,7 @@ export interface Profile {
   full_name: string | null;
   plan: "free" | "pro" | "pro_plus";
   cv_tailors_used: number;
+  cv_tailors_period: string | null;
   cv_tailors_limit: number;
   applications_limit: number;
   created_at: string;
