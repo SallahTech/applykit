@@ -77,7 +77,7 @@ export function AppNavbar() {
     >
       <div className="px-4 sm:px-6 flex items-center justify-between h-16">
         {/* Logo */}
-        <Link href={to("/board")} className="flex items-center gap-2 font-semibold tracking-tight">
+        <Link href={isDemo ? "/" : "/board"} className="flex items-center gap-2 font-semibold tracking-tight">
           <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
             A
           </span>
@@ -127,6 +127,9 @@ export function AppNavbar() {
               <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                 Demo · nothing is saved
               </span>
+              <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+                Exit demo
+              </Link>
               <ThemeToggle />
               <Link href={to("/tailor")}>
                 <Button size="sm" variant="outline">+ New Application</Button>
@@ -247,7 +250,17 @@ export function AppNavbar() {
                 </Link>
               </div>
 
-              {user ? (
+              {isDemo ? (
+                <div className="border-t border-border my-2 pt-2 flex flex-col gap-2">
+                  <p className="px-3 text-xs text-amber-700 dark:text-amber-400">Demo · nothing is saved</p>
+                  <Link href="/sign-up" onClick={() => setOpen(false)}>
+                    <Button className="w-full bg-blue-600 text-white hover:bg-blue-700 border-0">Sign up free</Button>
+                  </Link>
+                  <Link href="/" onClick={() => setOpen(false)}>
+                    <Button variant="ghost" className="w-full text-muted-foreground justify-center">Exit demo</Button>
+                  </Link>
+                </div>
+              ) : user ? (
                 <>
                   <div className="border-t border-border my-2 pt-2">
                     <button
