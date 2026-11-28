@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { Moon, Sun, Monitor } from "lucide-react";
-import { toast } from "sonner";
 import { useTheme } from "@/components/theme-provider";
 import { usePreferences } from "@/components/preferences-provider";
 import { Switch } from "@/components/ui/switch";
@@ -17,9 +15,6 @@ import {
 export function PreferencesSection() {
   const { theme, setTheme } = useTheme();
   const { boardView, setBoardView } = usePreferences();
-  const [scoreFormat, setScoreFormat] = useState<"percentage" | "score">(
-    "percentage"
-  );
 
   return (
     <div>
@@ -58,12 +53,10 @@ export function PreferencesSection() {
             Receive email reminders for follow-ups
           </p>
         </div>
-        <Switch
-          defaultChecked={true}
-          onCheckedChange={() =>
-            toast("Coming soon! Email notifications are in development.")
-          }
-        />
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Coming soon</span>
+          <Switch checked={false} disabled aria-label="Email notifications (coming soon)" />
+        </div>
       </div>
 
       {/* Theme */}
@@ -99,44 +92,6 @@ export function PreferencesSection() {
       {/* Display */}
       <div className="h-px bg-border my-6" />
       <h3 className="text-sm font-medium text-foreground mb-4">Display</h3>
-
-      {/* Match score format */}
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <div>
-          <p className="text-sm text-foreground/80">Match score format</p>
-          <p className="text-xs text-muted-foreground">
-            How match scores are displayed
-          </p>
-        </div>
-        <div className="flex bg-muted/60 rounded-xl p-1 w-fit">
-          <button
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-              scoreFormat === "percentage"
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground"
-            }`}
-            onClick={() => {
-              setScoreFormat("percentage");
-              toast("Coming soon!");
-            }}
-          >
-            Percentage
-          </button>
-          <button
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-              scoreFormat === "score"
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground"
-            }`}
-            onClick={() => {
-              setScoreFormat("score");
-              toast("Coming soon!");
-            }}
-          >
-            Score
-          </button>
-        </div>
-      </div>
 
       {/* Default board view */}
       <div className="flex items-center justify-between gap-4">

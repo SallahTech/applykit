@@ -1,209 +1,124 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ORIGINAL_CV, TAILORED_CV, KEYWORDS } from "@/lib/mock-data";
+import { ORIGINAL_CV, TAILORED_CV, KEYWORDS, DEMO_SCORES } from "@/lib/mock-data";
 import { CVData } from "@/types";
 
-function renderCVCard(cv: CVData, variant: "original" | "tailored") {
+function CVCard({ cv, variant }: { cv: CVData; variant: "original" | "tailored" }) {
+  const tailored = variant === "tailored";
   return (
-    <Card className="bg-[#0f1629] border-[#1e293b] p-6 overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-sm font-semibold text-white">
-          {variant === "original" ? "Original CV" : "Tailored for Stripe"}
+    <article className="h-full rounded-xl border bg-card p-6">
+      <div className="mb-5 flex items-center justify-between">
+        <p className="text-sm font-medium text-muted-foreground">
+          {tailored ? "Tailored for Ledgerly" : "Original CV"}
+        </p>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums ${
+            tailored
+              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+              : "bg-muted text-muted-foreground"
+          }`}
+        >
+          {tailored ? DEMO_SCORES.after : DEMO_SCORES.before}% match
         </span>
-        <div className="flex items-center gap-2">
-          {variant === "original" ? (
-            <Badge className="bg-red-500/20 text-red-400 border-0">
-              42% — Poor match
-            </Badge>
-          ) : (
-            <>
-              <Badge className="bg-emerald-500/20 text-emerald-400 border-0">
-                89% — Strong match
-              </Badge>
-              <span className="text-xs text-emerald-400 font-semibold">
-                ↑47%
-              </span>
-            </>
-          )}
-        </div>
       </div>
 
-      {/* AI Changes Made box */}
-      {variant === "tailored" && (
-        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 mb-4">
-          <p className="text-sm font-semibold text-amber-400 mb-2">
-            ✨ AI Changes Made
-          </p>
-          <ul className="space-y-1 text-xs text-amber-300/80">
-            <li>
-              • Summary rewritten to emphasize payments and fintech experience
-            </li>
-            <li>
-              • Payment processing bullet enhanced with metrics and
-              Stripe-relevant keywords
-            </li>
-            <li>
-              • Added &quot;payment systems&quot; and &quot;financial APIs&quot;
-              to skills
-            </li>
-            <li>
-              • Reordered experience bullets to lead with most relevant
-              achievements
-            </li>
-          </ul>
-        </div>
-      )}
+      <h3 className="text-lg font-semibold">{cv.name}</h3>
+      <p className="text-xs text-muted-foreground">{cv.contact}</p>
 
-      {/* CV Content */}
-      <h3 className="text-lg font-bold text-white">{cv.name}</h3>
-      <p className="text-xs text-[#7c8db5] mb-3">{cv.contact}</p>
-
-      {/* Summary */}
-      <div
-        className={`p-3 rounded-lg text-sm leading-relaxed ${
-          variant === "original"
-            ? "bg-slate-800/50 text-slate-400"
-            : "bg-emerald-500/10 border border-emerald-500/20 text-slate-300"
-        }`}
-      >
+      <p className={`mt-4 text-sm leading-relaxed ${tailored ? "rounded-lg bg-emerald-500/[0.07] p-3" : "text-muted-foreground"}`}>
         {cv.summary}
-      </div>
-
-      {/* Experience */}
-      <p className="text-xs font-semibold text-[#7c8db5] uppercase tracking-wider mt-4 mb-2">
-        EXPERIENCE
       </p>
+
+      <p className="mb-2 mt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Experience</p>
       {cv.experience.map((exp) => (
-        <div key={`${exp.company}-${exp.dateRange}`} className="mb-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-white">
-              {exp.company}
-            </span>
-            <span className="text-xs text-[#7c8db5]">{exp.dateRange}</span>
+        <div key={exp.company} className="mb-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-semibold">{exp.company}</span>
+            <span className="text-xs text-muted-foreground">{exp.dateRange}</span>
           </div>
-          <p className="text-xs text-[#94a3b8]">{exp.title}</p>
-          <div className="mt-1 space-y-1">
-            {exp.bullets.map((bullet, i) =>
-              bullet.enhanced ? (
-                <div
-                  key={i}
-                  className="bg-emerald-500/10 rounded px-2 py-1 text-sm text-slate-300"
-                >
-                  • {bullet.text}
-                  <span className="text-xs text-emerald-400 font-semibold ml-2">
-                    Enhanced
-                  </span>
-                </div>
-              ) : (
-                <div key={i} className="text-sm text-slate-400 py-1">
-                  • {bullet.text}
-                </div>
-              )
-            )}
-          </div>
+          <p className="text-xs text-muted-foreground">{exp.title}</p>
+          <ul className="mt-1.5 space-y-1">
+            {exp.bullets.map((b) => (
+              <li
+                key={b.text}
+                className={`text-sm ${b.enhanced ? "rounded bg-emerald-500/[0.07] px-2 py-1" : "px-2 py-0.5 text-muted-foreground"}`}
+              >
+                {b.text}
+                {b.enhanced && (
+                  <span className="ml-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">Reworded</span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
 
-      {/* Skills */}
-      <p className="text-xs font-semibold text-[#7c8db5] uppercase tracking-wider mt-4 mb-2">
-        SKILLS
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {cv.skills.map((skill) => {
-          let className = "";
-          if (skill.status === "matched") {
-            className = "bg-emerald-500/20 text-emerald-400 border-0";
-          } else if (skill.status === "added") {
-            className =
-              "bg-blue-500/20 text-blue-400 border border-dashed border-blue-500/40";
-          } else {
-            className = "bg-slate-800 text-slate-400";
-          }
-          return (
-            <Badge key={skill.name} className={className}>
-              {skill.name}
-            </Badge>
-          );
-        })}
-      </div>
-    </Card>
+      <p className="mb-2 mt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Skills</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {cv.skills.map((s) => (
+          <li
+            key={s.name}
+            className={`rounded-md px-2 py-0.5 text-xs ${
+              s.status === "matched"
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                : s.status === "added"
+                  ? "border border-dashed border-blue-500/50 text-blue-700 dark:text-blue-400"
+                  : "bg-muted text-muted-foreground"
+            }`}
+          >
+            {s.name}
+          </li>
+        ))}
+      </ul>
+    </article>
   );
 }
 
 export function CVDemo() {
+  const missing = KEYWORDS.filter((k) => !k.found);
   return (
-    <section aria-labelledby="cv-demo-heading" className="py-20 px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="max-w-6xl mx-auto">
-          <h2
-            id="cv-demo-heading"
-            className="text-3xl md:text-4xl font-bold text-white text-center mb-4"
-          >
-            See the Difference
-          </h2>
-          <p className="text-[#94a3b8] text-center mb-12 max-w-2xl mx-auto">
-            Watch how AI transforms a generic resume into a targeted application
-          </p>
+    <section id="example" aria-labelledby="example-heading" className="border-t bg-muted/30 px-4 py-20 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Example</p>
+        <h2 id="example-heading" className="mt-2 max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">
+          The same experience, written for the job.
+        </h2>
+        <p className="mt-4 max-w-2xl text-muted-foreground">
+          Every change rewords or reorders something already on the CV. No new numbers,
+          tools or achievements. Skills are only added when an existing bullet backs them up.
+        </p>
 
-          {/* Desktop/Tablet Layout */}
-          <div className="hidden md:grid grid-cols-2 gap-6">
-            {renderCVCard(ORIGINAL_CV, "original")}
-            {renderCVCard(TAILORED_CV, "tailored")}
-          </div>
-
-          {/* Mobile Layout */}
-          <div className="md:hidden">
-            <Tabs defaultValue="original">
-              <TabsList>
-                <TabsTrigger value="original">Original</TabsTrigger>
-                <TabsTrigger value="tailored">Tailored</TabsTrigger>
-              </TabsList>
-              <TabsContent value="original">
-                {renderCVCard(ORIGINAL_CV, "original")}
-              </TabsContent>
-              <TabsContent value="tailored">
-                {renderCVCard(TAILORED_CV, "tailored")}
-              </TabsContent>
-            </Tabs>
-          </div>
-
-          {/* Keyword Coverage */}
-          <div className="mt-8">
-            <p className="text-xs font-semibold text-[#7c8db5] uppercase tracking-wider">
-              KEYWORD COVERAGE
-            </p>
-            <div className="flex flex-wrap gap-2 mt-2">
-              {KEYWORDS.map((kw) =>
-                kw.found ? (
-                  <span
-                    key={kw.text}
-                    className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-400"
-                  >
-                    Found: {kw.text}
-                  </span>
-                ) : (
-                  <span
-                    key={kw.text}
-                    className="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400 line-through"
-                  >
-                    Missing: {kw.text}
-                  </span>
-                )
-              )}
-            </div>
-          </div>
+        <div className="mt-10 hidden gap-6 md:grid md:grid-cols-2">
+          <CVCard cv={ORIGINAL_CV} variant="original" />
+          <CVCard cv={TAILORED_CV} variant="tailored" />
         </div>
-      </motion.div>
+
+        <div className="mt-8 md:hidden">
+          <Tabs defaultValue="tailored">
+            <TabsList>
+              <TabsTrigger value="original">Original</TabsTrigger>
+              <TabsTrigger value="tailored">Tailored</TabsTrigger>
+            </TabsList>
+            <TabsContent value="original"><CVCard cv={ORIGINAL_CV} variant="original" /></TabsContent>
+            <TabsContent value="tailored"><CVCard cv={TAILORED_CV} variant="tailored" /></TabsContent>
+          </Tabs>
+        </div>
+
+        <div className="mt-6 rounded-xl border bg-card p-5">
+          <p className="text-sm font-medium">Asked for in the job, not found in the CV</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            ApplyKit won&apos;t write these in for you. If you do have this experience, add it to your base CV and tailor again.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {missing.map((k) => (
+              <li key={k.text} className="rounded-md border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+                {k.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

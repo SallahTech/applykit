@@ -82,9 +82,9 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
       {/* Tip box */}
       <div className="bg-blue-500/8 border border-blue-500/15 rounded-xl p-3 flex gap-2.5">
         <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <Lightbulb className="text-blue-400 w-3 h-3" />
+          <Lightbulb className="text-blue-600 dark:text-blue-400 w-3 h-3" />
         </div>
-        <p className="text-xs text-blue-300/80 leading-relaxed">
+        <p className="text-xs text-blue-700/80 dark:text-blue-300/80 leading-relaxed">
           Paste a link from LinkedIn, Indeed, Greenhouse, Lever, or any job
           board. We&apos;ll extract the job description automatically.
         </p>
@@ -107,7 +107,7 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
             onChange={(e) => setUrl(e.target.value)}
           />
           <Button
-            className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white rounded-lg h-10 px-5 font-medium shadow-sm"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg h-10 px-5 font-medium shadow-sm"
             onClick={handleExtract}
             disabled={loading}
           >
@@ -181,8 +181,8 @@ export function UrlExtractor({ onExtracted }: UrlExtractorProps) {
                     key={`${req.text}-${i}`}
                     className={
                       req.type === "required"
-                        ? "bg-blue-500/15 text-blue-400 border-0 text-xs font-medium px-2.5 py-0.5 rounded-md"
-                        : "bg-amber-500/15 text-amber-400 border-0 text-xs font-medium px-2.5 py-0.5 rounded-md"
+                        ? "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-0 text-xs font-medium px-2.5 py-0.5 rounded-md"
+                        : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-0 text-xs font-medium px-2.5 py-0.5 rounded-md"
                     }
                   >
                     {req.text}

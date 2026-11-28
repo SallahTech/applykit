@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/landing/logo";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -56,22 +57,15 @@ function SignInForm() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-[440px]"
       >
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-            <span className="text-white font-extrabold text-sm">A</span>
-          </div>
-          <span className="text-xl font-extrabold tracking-tight">
-            <span className="text-foreground">Apply</span>
-            <span className="text-blue-400">Kit</span>
-          </span>
+        <div className="mb-2 flex justify-center text-lg">
+          <Logo />
         </div>
         <p className="text-sm text-muted-foreground text-center mb-8">
           Tailor your CV. Track your application. Land the job.
         </p>
 
         {/* Card */}
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-2xl shadow-black/10">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
           <h1 className="text-2xl font-bold text-foreground mb-1">Welcome back</h1>
           <p className="text-sm text-muted-foreground mb-6">Sign in to your ApplyKit account</p>
 
@@ -79,7 +73,7 @@ function SignInForm() {
           <div className="space-y-4">
             <div>
               <label htmlFor="email" className="text-xs font-medium text-muted-foreground mb-1.5 block">Email</label>
-              <Input id="email" type="email" placeholder="alex@email.com" className="bg-muted/40 border-border text-foreground h-11 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" className="bg-muted/40 border-border text-foreground h-11 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
               <label htmlFor="password" className="text-xs font-medium text-muted-foreground mb-1.5 block">Password</label>
@@ -87,7 +81,8 @@ function SignInForm() {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
+                  placeholder="Your password"
+                  autoComplete="current-password"
                   className="bg-muted/40 border-border text-foreground h-11 rounded-lg pr-10"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -104,7 +99,7 @@ function SignInForm() {
               <div className="flex justify-end mt-1.5">
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                 >
                   Forgot password?
                 </Link>
@@ -114,20 +109,20 @@ function SignInForm() {
 
           {/* Submit */}
           <Button
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white h-11 font-semibold mt-6 rounded-xl shadow-lg shadow-blue-500/20"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white h-11 font-semibold mt-6 rounded-xl shadow-sm shadow-blue-600/20"
             onClick={handleSubmit}
             disabled={loading}
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign In"}
           </Button>
 
-          {error && <p className="text-sm text-red-400 mt-3 text-center" aria-live="polite">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400 mt-3 text-center" aria-live="polite">{error}</p>}
         </div>
 
         {/* Footer link */}
         <p className="text-sm text-muted-foreground text-center mt-6">
           Don&apos;t have an account?{" "}
-          <Link href="/sign-up" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+          <Link href="/sign-up" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition-colors">
             Sign up
           </Link>
         </p>

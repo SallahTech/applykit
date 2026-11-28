@@ -1,167 +1,86 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Check } from "lucide-react";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { SAMPLE_JOB_DESCRIPTION, DEMO_RESULTS } from "@/lib/mock-data";
+import { useState } from "react";
+import { ArrowLeft, Check, Minus } from "lucide-react";
+import { SAMPLE_JOB_DESCRIPTION, DEMO_RESULTS, DEMO_SCORES, KEYWORDS } from "@/lib/mock-data";
 import { MatchScoreRing } from "./match-score-ring";
 
+// A worked example, not a live call: the copy says so.
 export function HeroDemo() {
-  const [state, setState] = useState<"idle" | "processing" | "result">("idle");
-  const [jobDescription, setJobDescription] = useState(SAMPLE_JOB_DESCRIPTION);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (state === "processing") {
-      const timer = setTimeout(() => {
-        setState("result");
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [state]);
-
-  const handleSubmit = () => {
-    if (!jobDescription.trim()) {
-      setError("Paste a job description first");
-      return;
-    }
-    setError("");
-    setState("processing");
-  };
-
-  const handleReset = () => {
-    setState("idle");
-    setJobDescription(SAMPLE_JOB_DESCRIPTION);
-    setError("");
-  };
+  const [view, setView] = useState<"job" | "result">("job");
+  const missing = KEYWORDS.filter((k) => !k.found);
 
   return (
-    <div className="glass-card p-6">
-      <AnimatePresence mode="wait">
-        {state === "idle" && (
-          <motion.div
-            key="idle"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+    <div className="rounded-2xl border bg-card shadow-sm shadow-black/5 dark:shadow-none">
+      <div className="flex items-center justify-between border-b px-5 py-3">
+        <p className="text-sm font-medium">
+          {view === "job" ? "Example job description" : "Example result"}
+        </p>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Sample data</span>
+      </div>
+
+      {view === "job" ? (
+        <div className="p-5">
+          <pre className="whitespace-pre-wrap rounded-lg bg-muted/60 p-4 font-sans text-sm leading-relaxed text-muted-foreground">
+            {SAMPLE_JOB_DESCRIPTION}
+          </pre>
+          <button
+            type="button"
+            onClick={() => setView("result")}
+            className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
           >
-            <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">
-              Try it now
-            </p>
-            <Textarea
-              value={jobDescription}
-              onChange={(e) => {
-                setJobDescription(e.target.value);
-                if (error) setError("");
-              }}
-              rows={6}
-              className="bg-slate-800/50 border-slate-700 text-slate-300 text-sm resize-none"
-              placeholder="Paste a job description..."
-            />
-            <Button
-              onClick={handleSubmit}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white mt-4"
-            >
-              Tailor My CV &rarr;
-            </Button>
-            {error && (
-              <p className="text-red-500 text-sm mt-2">{error}</p>
-            )}
-          </motion.div>
-        )}
-
-        {state === "processing" && (
-          <motion.div
-            key="processing"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="flex flex-col items-center justify-center min-h-[300px]"
-          >
-            <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-            <p className="text-slate-400 mt-4">Analyzing job description...</p>
-          </motion.div>
-        )}
-
-        {state === "result" && (
-          <motion.div
-            key="result"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div aria-live="polite">
-              <span className="sr-only">
-                CV match score improved from 42% to 89%
-              </span>
-
-              {/* Score section */}
-              <div className="flex items-center gap-4">
-                <MatchScoreRing score={89} color="#10b981" />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-red-400 font-semibold">42%</span>
-                    <span className="text-slate-500">&rarr;</span>
-                    <span className="text-emerald-400 font-semibold">89%</span>
-                  </div>
-                  <p className="text-xs text-slate-500">Match Score</p>
-                </div>
-              </div>
-
-              <div className="border-t border-slate-700/50 my-4" />
-
-              {/* Enhanced bullets */}
-              <div>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                  Key improvements
-                </p>
-                <div className="space-y-2">
-                  {DEMO_RESULTS.bullets.slice(0, 3).map((bullet, i) => (
-                    <div
-                      key={i}
-                      className="border-l-2 border-emerald-500 pl-3 py-1.5 text-sm text-slate-300"
-                    >
-                      {bullet}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-slate-700/50 my-4" />
-
-              {/* Changes made */}
-              <div>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                  What we changed
-                </p>
-                <div className="space-y-2">
-                  {DEMO_RESULTS.changes.map((change, i) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <Check className="text-emerald-500 w-4 h-4 mt-0.5 shrink-0" />
-                      <span className="text-sm text-slate-400">{change}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Reset link */}
-              <div className="mt-4 text-center">
-                <button
-                  onClick={handleReset}
-                  className="text-sm text-blue-400 hover:text-blue-300 cursor-pointer"
-                >
-                  Try with your own &rarr;
-                </button>
-              </div>
+            Show the tailored CV
+          </button>
+        </div>
+      ) : (
+        <div className="p-5" aria-live="polite">
+          <div className="flex items-center gap-4">
+            <MatchScoreRing score={DEMO_SCORES.after} size={84} strokeWidth={7} />
+            <div>
+              <p className="text-sm text-muted-foreground">Match score</p>
+              <p className="text-lg font-semibold tabular-nums">
+                {DEMO_SCORES.before}% <span className="text-muted-foreground">to</span>{" "}
+                <span className="text-emerald-600 dark:text-emerald-400">{DEMO_SCORES.after}%</span>
+              </p>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          <p className="mt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">What changed</p>
+          <ul className="mt-2 space-y-1.5">
+            {DEMO_RESULTS.changes.map((c) => (
+              <li key={c} className="flex gap-2 text-sm">
+                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                {c}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Not in the CV, so not added
+          </p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {missing.map((k) => (
+              <li key={k.text} className="inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+                <Minus className="size-3" />
+                {k.text}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-5 flex items-center justify-between border-t pt-4 text-sm">
+            <button
+              type="button"
+              onClick={() => setView("job")}
+              className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-4" /> Back to the job
+            </button>
+            <a href="#example" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+              Full before and after
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

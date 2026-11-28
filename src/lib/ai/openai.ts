@@ -30,10 +30,12 @@ const CV_TAILORING_PROMPT = `You are a professional resume writer. Given a candi
 
 Rules:
 - Never fabricate experience or skills the candidate doesn't have
+- Never add numbers, metrics, percentages, team sizes, revenue, user counts, uptime figures, certifications, compliance standards or technologies that are not in the original CV
+- Only add a keyword if the original CV already shows that experience in other words; otherwise list it in keywords_missing
 - Never remove jobs or education — only reorder and rewrite bullets
 - Rewrite the summary to target this specific role
 - Reorder and enhance experience bullets to emphasize relevant achievements
-- Add missing keywords naturally into existing bullet points
+- Use the job's wording for experience the candidate already has
 - Front-load matching skills in the skills section
 - Maintain truthfulness while maximizing keyword relevance
 

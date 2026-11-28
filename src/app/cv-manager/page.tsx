@@ -10,7 +10,6 @@ import {
   Eye,
   Clock,
   TrendingUp,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -81,7 +80,7 @@ export default function CVManagerPage() {
       <>
         <AppNavbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600 dark:text-blue-400" />
         </div>
       </>
     );
@@ -105,8 +104,7 @@ export default function CVManagerPage() {
                 </p>
               </div>
               <Link href="/tailor">
-                <Button size="sm" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                  <Sparkles className="w-4 h-4 mr-2" />
+                <Button size="sm" className="bg-blue-600 text-white">
                   Tailor New CV
                 </Button>
               </Link>
@@ -116,7 +114,7 @@ export default function CVManagerPage() {
             <div className="rounded-2xl border border-border bg-card p-6 mb-8">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                  <Upload className="w-4 h-4 text-blue-400" />
+                  <Upload className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 </div>
                 <h2 className="text-lg font-semibold text-foreground">Base CV</h2>
               </div>
@@ -132,7 +130,7 @@ export default function CVManagerPage() {
                     <MiniStat label="Name" value={baseCV.parsed_data.contact?.name || "—"} />
                     <MiniStat label="Experience" value={`${baseCV.parsed_data.experience?.length || 0} roles`} />
                     <MiniStat label="Skills" value={`${baseCV.parsed_data.skills?.length || 0} listed`} />
-                    <MiniStat label="Education" value={`${baseCV.parsed_data.education?.length || 0} entries`} />
+                    <MiniStat label="Education" value={`${baseCV.parsed_data.education?.length || 0} ${(baseCV.parsed_data.education?.length || 0) === 1 ? "entry" : "entries"}`} />
                   </div>
                 </div>
               )}
@@ -142,7 +140,7 @@ export default function CVManagerPage() {
             <div className="rounded-2xl border border-border bg-card p-6">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                  <FileText className="w-4 h-4 text-purple-400" />
+                  <FileText className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 </div>
                 <h2 className="text-lg font-semibold text-foreground">
                   Tailored Versions
@@ -178,8 +176,8 @@ export default function CVManagerPage() {
                       >
                         <div className="flex items-center justify-between p-4">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center flex-shrink-0">
-                              <FileText className="w-4 h-4 text-blue-400" />
+                            <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                              <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                             </div>
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-foreground truncate">
@@ -192,7 +190,7 @@ export default function CVManagerPage() {
                                 </span>
                                 {cv.match_score_before != null && cv.match_score_after != null && (
                                   <span className="flex items-center gap-1">
-                                    <TrendingUp className="w-3 h-3 text-emerald-400" />
+                                    <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                     {cv.match_score_before}% → {cv.match_score_after}%
                                   </span>
                                 )}
@@ -238,7 +236,7 @@ export default function CVManagerPage() {
                                   <ul className="text-sm text-foreground/80 space-y-1">
                                     {cv.changes_summary.split("\n").filter(Boolean).map((change, i) => (
                                       <li key={i} className="flex items-start gap-2">
-                                        <span className="text-blue-400 mt-1">•</span>
+                                        <span className="text-blue-600 dark:text-blue-400 mt-1">•</span>
                                         {change}
                                       </li>
                                     ))}
@@ -252,7 +250,7 @@ export default function CVManagerPage() {
                                     {parsedData.skills.slice(0, 15).map((skill) => (
                                       <span
                                         key={skill}
-                                        className="text-xs bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-md"
+                                        className="text-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-md"
                                       >
                                         {skill}
                                       </span>

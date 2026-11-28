@@ -1,35 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetTrigger,
-  SheetContent,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetTrigger, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Logo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 const navLinks = [
-  { label: "Features", href: "#features" },
-  { label: "How It Works", href: "#how-it-works" },
+  { label: "Example", href: "#example" },
+  { label: "How it works", href: "#how-it-works" },
   { label: "Pricing", href: "#pricing" },
 ];
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   useEffect(() => {
     async function checkAuth() {
@@ -43,115 +29,78 @@ export function Navbar() {
     checkAuth();
   }, []);
 
+  const primary = isSignedIn
+    ? { href: "/board", label: "Open your board" }
+    : { href: "/sign-up", label: "Get started" };
+
   return (
-    <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-200 ${
-        scrolled
-          ? "bg-slate-900/80 backdrop-blur-lg"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-        {/* Logo */}
-        <a href="/" className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold">
-            A
-          </div>
-          <span className="text-lg font-semibold">
-            <span className="text-white">Apply</span>
-            <span className="text-[#3b82f6]">Kit</span>
-          </span>
-        </a>
+    <header className="sticky top-0 z-50 border-b bg-background/85 backdrop-blur">
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:px-6">
+        <Logo />
 
-        {/* Center nav links (desktop) */}
-        <div className="hidden md:flex items-center gap-8">
+        <ul className="hidden items-center gap-6 text-sm md:flex">
           {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm text-slate-400 hover:text-white transition scroll-smooth"
-            >
-              {link.label}
-            </a>
+            <li key={link.href}>
+              <a href={link.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                {link.label}
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* Right buttons (desktop) */}
-        <div className="hidden md:flex items-center gap-3">
-          {isSignedIn ? (
-            <Link href="/board">
-              <button className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 transition">
-                Go to Dashboard
-              </button>
+        <div className="ml-auto hidden items-center gap-2 md:flex">
+          <ThemeToggle />
+          {!isSignedIn && (
+            <Link href="/sign-in" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+              Sign in
             </Link>
-          ) : (
-            <>
-              <Link href="/sign-in">
-                <Button variant="ghost" className="text-slate-300">
-                  Sign In
-                </Button>
-              </Link>
-              <Link href="/sign-up">
-                <button className="px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 transition">
-                  Get Started Free
-                </button>
-              </Link>
-            </>
           )}
+          <Link
+            href={primary.href}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+          >
+            {primary.label}
+          </Link>
         </div>
 
-        {/* Mobile hamburger */}
-        <div className="md:hidden">
+        <div className="ml-auto flex items-center gap-1 md:hidden">
+          <ThemeToggle />
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger className="inline-flex items-center justify-center rounded-md p-2 text-slate-300 hover:bg-slate-800 transition-colors" aria-label="Open menu">
+            <SheetTrigger
+              className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+              aria-label="Open menu"
+            >
               <Menu className="size-5" />
             </SheetTrigger>
-            <SheetContent side="right" className="bg-slate-900 border-slate-800 p-6">
+            <SheetContent side="right" className="p-6">
               <SheetTitle className="sr-only">Navigation menu</SheetTitle>
-              <nav className="flex flex-col gap-4 mt-8">
+              <ul className="mt-8 flex flex-col gap-1">
                 {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="text-sm text-slate-400 hover:text-white transition scroll-smooth py-2"
-                  >
-                    {link.label}
-                  </a>
+                  <li key={link.href}>
+                    <a href={link.href} onClick={() => setOpen(false)} className="block py-2 text-muted-foreground hover:text-foreground">
+                      {link.label}
+                    </a>
+                  </li>
                 ))}
-              </nav>
-
-              <div className="border-t border-slate-700 my-4" />
-
-              <div className="flex flex-col gap-3">
-                {isSignedIn ? (
-                  <Link href="/board" onClick={() => setOpen(false)}>
-                    <button className="w-full px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 transition">
-                      Go to Dashboard
-                    </button>
+              </ul>
+              <div className="mt-6 flex flex-col gap-2 border-t pt-6">
+                {!isSignedIn && (
+                  <Link href="/sign-in" onClick={() => setOpen(false)} className="rounded-lg border px-4 py-2 text-center text-sm font-medium">
+                    Sign in
                   </Link>
-                ) : (
-                  <>
-                    <Link href="/sign-in" onClick={() => setOpen(false)}>
-                      <Button
-                        variant="ghost"
-                        className="w-full text-slate-300 justify-center"
-                      >
-                        Sign In
-                      </Button>
-                    </Link>
-                    <Link href="/sign-up" onClick={() => setOpen(false)}>
-                      <button className="w-full px-4 py-2 text-sm font-medium text-white rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 transition">
-                        Get Started Free
-                      </button>
-                    </Link>
-                  </>
                 )}
+                <Link
+                  href={primary.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white"
+                >
+                  {primary.label}
+                </Link>
               </div>
             </SheetContent>
           </Sheet>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

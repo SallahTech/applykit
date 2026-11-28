@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronsLeftRight, ChevronsRightLeft } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { KanbanCard } from "@/components/board/kanban-card";
@@ -17,6 +18,8 @@ interface KanbanColumnProps {
   onAddClick: () => void;
   onDeleteCard: (id: string) => void;
   onCardClick: (card: Application) => void;
+  /** End-state columns (Rejected, Accepted) start folded to a slim bar. */
+  collapsible?: boolean;
 }
 
 export function KanbanColumn({
@@ -29,8 +32,11 @@ export function KanbanColumn({
   onAddClick,
   onDeleteCard,
   onCardClick,
+  collapsible = false,
 }: KanbanColumnProps) {
   const { setNodeRef } = useDroppable({ id: column.id });
+  const [collapsed, setCollapsed] = useState(collapsible);
+  const dotColor = accentColor === "transparent" ? "var(--muted-foreground)" : accentColor;
 
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState("");
@@ -52,19 +58,45 @@ export function KanbanColumn({
     }
   }
 
+  if (collapsed) {
+    return (
+      <button
+        ref={setNodeRef}
+        type="button"
+        onClick={() => setCollapsed(false)}
+        aria-label={`Show ${columnName} column, ${cards.length} applications`}
+        title={`Show ${columnName}`}
+        className={[
+          "group flex h-full w-11 shrink-0 flex-col items-center gap-3 rounded-xl border-2 py-3 transition-colors",
+          isOver ? "border-blue-500/40 bg-blue-500/5" : "border-transparent bg-muted/40 hover:bg-muted/70",
+        ].join(" ")}
+      >
+        <span aria-hidden="true" className="size-2 rounded-full" style={{ background: dotColor }} />
+        <span className="text-xs tabular-nums text-muted-foreground">{cards.length}</span>
+        <span className="text-sm font-medium text-foreground [writing-mode:vertical-rl]">{columnName}</span>
+        <ChevronsLeftRight className="mt-auto size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
     <div
       ref={setNodeRef}
       aria-label={`Column: ${columnName}, ${cards.length} applications`}
       className={[
-        "bg-muted/30 rounded-xl w-[280px] min-w-[280px] p-3 flex flex-col transition-colors",
+        "bg-muted/40 rounded-xl flex-1 min-w-[220px] max-w-[360px] h-full p-2 flex flex-col transition-colors",
         isOver
           ? "border-2 border-blue-500/40 bg-blue-500/5"
           : "border-2 border-transparent",
       ].join(" ")}
     >
       {/* Header */}
-      <div className="flex justify-between items-center px-1 mb-3">
+      <div className="flex items-center gap-2 px-2 pt-1 mb-3">
+        <span
+          aria-hidden="true"
+          className="size-2 shrink-0 rounded-full"
+          style={{ background: dotColor }}
+        />
         {editing ? (
           <input
             value={editValue}
@@ -82,28 +114,34 @@ export function KanbanColumn({
               setEditing(true);
               setEditValue(columnName);
             }}
-            className="text-sm font-semibold text-muted-foreground uppercase tracking-wider cursor-pointer"
+            className="text-sm font-medium text-foreground cursor-pointer truncate"
             title="Double-click to rename"
           >
             {columnName}
           </span>
         )}
-        <span className="bg-accent/60 text-muted-foreground text-xs px-2 py-0.5 rounded-full font-medium">
+        <span className="ml-auto text-xs tabular-nums text-muted-foreground">
           {cards.length}
         </span>
+        {collapsible && (
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label={`Fold ${columnName} column`}
+            title="Fold column"
+          >
+            <ChevronsRightLeft className="size-3.5" />
+          </button>
+        )}
       </div>
 
       {/* Card area */}
-      <div className="flex-1 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto space-y-2 px-1 pb-1">
         <SortableContext
           items={cards.map((c) => c.id)}
           strategy={verticalListSortingStrategy}
         >
-          {cards.length === 0 && (
-            <div className="border border-dashed border-border rounded-lg p-4 text-center text-sm text-muted-foreground">
-              No applications yet
-            </div>
-          )}
           {cards.map((card) => (
             <KanbanCard
               key={card.id}
@@ -117,9 +155,14 @@ export function KanbanColumn({
         </SortableContext>
         <button
           onClick={onAddClick}
-          className="w-full border border-dashed border-border rounded-lg p-3 text-center text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors mt-2"
+          className={
+            cards.length === 0
+              ? "w-full rounded-lg border border-dashed border-border py-6 text-sm text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+              : "w-full rounded-lg px-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          }
+          aria-label={`Add application to ${columnName}`}
         >
-          + Add application
+          + Add
         </button>
       </div>
     </div>

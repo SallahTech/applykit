@@ -22,15 +22,15 @@ export function DragOverlayCard({ card, accentColor }: DragOverlayCardProps) {
   const matchBadge =
     matchScore > 0 ? (
       matchScore >= 80 ? (
-        <Badge className="bg-emerald-500/15 text-emerald-400 border-0 text-[10px]">
+        <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-0 text-[10px]">
           {matchScore}% match
         </Badge>
       ) : matchScore >= 60 ? (
-        <Badge className="bg-amber-500/15 text-amber-400 border-0 text-[10px]">
+        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-0 text-[10px]">
           {matchScore}% match
         </Badge>
       ) : (
-        <Badge className="bg-red-500/15 text-red-400 border-0 text-[10px]">
+        <Badge className="bg-red-500/15 text-red-600 dark:text-red-400 border-0 text-[10px]">
           {matchScore}% match
         </Badge>
       )
@@ -47,12 +47,12 @@ export function DragOverlayCard({ card, accentColor }: DragOverlayCardProps) {
       <div className="flex flex-wrap gap-1.5 mb-2">
         {matchBadge}
         {card.location && (
-          <Badge className="bg-purple-500/15 text-purple-400 border-0 text-[10px]">
+          <Badge className="bg-purple-500/15 text-purple-600 dark:text-purple-400 border-0 text-[10px]">
             {card.location}
           </Badge>
         )}
         {card.salary_range && (
-          <Badge className="bg-blue-500/15 text-blue-400 border-0 text-[10px]">
+          <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-0 text-[10px]">
             {card.salary_range}
           </Badge>
         )}

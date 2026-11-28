@@ -50,11 +50,11 @@ export function CVPanel({
           )}
 
           {variant === "original" ? (
-            <Badge className="bg-red-500/20 text-red-400 border-0">
+            <Badge className="bg-red-500/20 text-red-600 dark:text-red-400 border-0">
               {matchScore}% — {matchLabel}
             </Badge>
           ) : (
-            <Badge className="bg-emerald-500/20 text-emerald-400 border-0">
+            <Badge className="bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-0">
               {matchScore}% — {matchLabel}
             </Badge>
           )}
@@ -73,12 +73,12 @@ export function CVPanel({
       {changes && (
         <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <span className="text-sm font-semibold text-amber-400">AI Changes Made</span>
+            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <span className="text-sm font-semibold text-amber-600 dark:text-amber-400">AI Changes Made</span>
           </div>
           <ul className="space-y-1">
             {changes.map((change, i) => (
-              <li key={i} className="text-xs text-amber-300/80">
+              <li key={i} className="text-xs text-amber-700/80 dark:text-amber-300/80">
                 • {change}
               </li>
             ))}
@@ -120,7 +120,7 @@ export function CVPanel({
                 className="bg-emerald-500/10 rounded px-2 py-1.5 text-sm text-foreground/80 mb-1"
               >
                 • {bullet}
-                <span className="text-xs text-emerald-400 font-semibold ml-2">Enhanced</span>
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold ml-2">Enhanced</span>
               </div>
             ) : (
               <div key={j} className="text-sm text-muted-foreground py-1">
@@ -141,7 +141,7 @@ export function CVPanel({
           const status = getSkillStatus(skill);
           if (status === "matched") {
             return (
-              <Badge key={i} className="bg-emerald-500/20 text-emerald-400 border-0">
+              <Badge key={i} className="bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-0">
                 {skill}
               </Badge>
             );
@@ -149,7 +149,7 @@ export function CVPanel({
             return (
               <Badge
                 key={i}
-                className="bg-blue-500/20 text-blue-400 border border-dashed border-blue-500/40"
+                className="bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-dashed border-blue-500/40"
               >
                 {skill}
               </Badge>
@@ -174,7 +174,7 @@ export function CVPanel({
             {keywords.found.map((text, i) => (
               <span
                 key={`found-${i}`}
-                className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-400"
+                className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
               >
                 Found: {text}
               </span>
@@ -182,7 +182,7 @@ export function CVPanel({
             {keywords.missing.map((text, i) => (
               <span
                 key={`missing-${i}`}
-                className="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400 line-through"
+                className="px-2 py-1 rounded text-xs bg-red-500/20 text-red-600 dark:text-red-400 line-through"
               >
                 Missing: {text}
               </span>

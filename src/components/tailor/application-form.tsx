@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Sparkles, Bookmark, Loader2 } from "lucide-react";
+import { Bookmark, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -64,28 +64,15 @@ export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
   }
 
   return (
-    <div className="max-w-[640px] mx-auto pt-28 pb-20 px-4">
+    <div className="max-w-[640px] mx-auto pt-24 pb-20 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        {/* Logo + Tagline */}
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-            <span className="text-white font-extrabold text-sm">A</span>
-          </div>
-          <span className="text-xl font-extrabold tracking-tight">
-            <span className="text-foreground">Apply</span>
-            <span className="text-blue-400">Kit</span>
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground text-center mb-10">
-          Tailor your CV. Track your application. Land the job.
-        </p>
 
         {/* Main Card */}
-        <div className="rounded-2xl border border-border bg-card backdrop-blur-xl p-6 sm:p-8 shadow-2xl shadow-black/20">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
           <h1 className="text-2xl font-bold text-foreground mb-1">New Application</h1>
           <p className="text-sm text-muted-foreground mb-6">
             Paste a job URL or description and we&apos;ll tailor your CV in seconds.
@@ -140,21 +127,20 @@ export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
 
           {/* CTA Button */}
           <Button
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white h-12 text-[15px] font-semibold mt-5 rounded-xl shadow-lg shadow-blue-500/20 transition-all hover:shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 text-[15px] font-semibold mt-5 rounded-xl shadow-sm shadow-blue-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleSubmit}
             disabled={!cv}
           >
-            <Sparkles className="w-4 h-4 mr-2" />
-            Tailor My CV for This Job
+            Tailor my CV for this job
           </Button>
           {!cv && !cvLoading && (
-            <p className="text-xs text-amber-400 mt-2 text-center">
+            <p className="text-xs text-amber-600 dark:text-amber-400 mt-2 text-center">
               ↑ Upload your CV above to enable tailoring
             </p>
           )}
 
           {error && (
-            <p className="text-sm text-red-400 mt-2.5 text-center">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400 mt-2.5 text-center">{error}</p>
           )}
 
           {/* Secondary Button */}
@@ -199,7 +185,7 @@ export function ApplicationForm({ onSubmit }: ApplicationFormProps) {
             }}
           >
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Bookmark className="w-4 h-4 mr-2" />}
-            Save for Later
+            Save for later
           </Button>
         </div>
       </motion.div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,17 +66,11 @@ export function ProfileSection() {
 
       {/* Avatar area */}
       <div className="flex items-center gap-4 mb-8">
-        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+        <div className="w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center">
           <span className="text-2xl font-bold text-white">{initials}</span>
         </div>
         <div>
           <p className="text-lg font-semibold text-foreground">{fullName || "—"}</p>
-          <button
-            className="text-sm text-blue-400"
-            onClick={() => toast("Coming soon!")}
-          >
-            Change photo
-          </button>
         </div>
       </div>
 
