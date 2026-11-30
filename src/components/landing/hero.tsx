@@ -29,7 +29,7 @@ export function Hero() {
           </Link>
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          The demo needs no account. Free plan: 3 tailored CVs a month, no card needed.
+          Free during the beta, no card needed. The demo needs no account at all.
         </p>
       </div>
 

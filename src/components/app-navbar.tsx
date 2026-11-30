@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Menu, LogOut, Settings } from "lucide-react";
+import { Menu, LogOut, Settings, MessageSquare } from "lucide-react";
+import { FEEDBACK_HREF, IS_BETA } from "@/lib/site";
+import { LogoMark } from "@/components/logo-mark";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/landing/theme-toggle";
 import { useAppPath, useIsDemo } from "@/lib/demo/paths";
@@ -78,10 +80,13 @@ export function AppNavbar() {
       <div className="px-4 sm:px-6 flex items-center justify-between h-16">
         {/* Logo */}
         <Link href={isDemo ? "/" : "/board"} className="flex items-center gap-2 font-semibold tracking-tight">
-          <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-md bg-blue-600 text-sm font-bold text-white">
-            A
-          </span>
+          <LogoMark />
           ApplyKit
+          {IS_BETA && (
+            <span className="rounded-full border px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              Beta
+            </span>
+          )}
         </Link>
 
         {/* Center nav links (desktop) */}
@@ -164,6 +169,10 @@ export function AppNavbar() {
                       </p>
                     </div>
                     <div className="h-px bg-border my-1" />
+                    <a href={FEEDBACK_HREF} onClick={() => setAvatarOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+                      <MessageSquare className="w-4 h-4" />
+                      Send feedback
+                    </a>
                     <Link href={to("/settings")} onClick={() => setAvatarOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
                       <Settings className="w-4 h-4" />
                       Settings
@@ -263,6 +272,13 @@ export function AppNavbar() {
               ) : user ? (
                 <>
                   <div className="border-t border-border my-2 pt-2">
+                    <a
+                      href={FEEDBACK_HREF}
+                      className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-muted/50 transition-colors"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      Send feedback
+                    </a>
                     <button
                       onClick={() => { handleSignOut(); setOpen(false); }}
                       className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-600 dark:text-red-400 hover:bg-muted/50 transition-colors"

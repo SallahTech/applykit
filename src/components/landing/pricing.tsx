@@ -8,10 +8,11 @@ export function Pricing() {
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Pricing</p>
         <h2 id="pricing-heading" className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-          Pay once. No subscription.
+          Free while ApplyKit is in beta.
         </h2>
         <p className="mt-4 max-w-xl text-muted-foreground">
-          Start free. If you need more, upgrade with a single payment and keep it.
+          Use everything below for free during the beta. Pro arrives after it: a single
+          payment for higher limits, no subscription.
         </p>
 
         <div className="mt-10 grid max-w-3xl gap-6 md:grid-cols-2">
@@ -40,16 +41,25 @@ export function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/sign-up"
-                className={`rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
-                  tier.highlighted
-                    ? "bg-blue-600 text-white hover:bg-blue-700"
-                    : "border hover:bg-muted"
-                }`}
-              >
-                {tier.cta}
-              </Link>
+              {tier.comingSoon ? (
+                <span
+                  aria-disabled="true"
+                  className="rounded-lg border border-dashed px-4 py-2.5 text-center text-sm font-medium text-muted-foreground"
+                >
+                  {tier.cta}
+                </span>
+              ) : (
+                <Link
+                  href="/sign-up"
+                  className={`rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
+                    tier.highlighted
+                      ? "bg-blue-600 text-white hover:bg-blue-700"
+                      : "border hover:bg-muted"
+                  }`}
+                >
+                  {tier.cta}
+                </Link>
+              )}
             </div>
           ))}
         </div>

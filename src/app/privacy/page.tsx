@@ -54,7 +54,10 @@ export default function PrivacyPage() {
             <li>The applications on your board, including notes, dates and contacts you add.</li>
             <li>Usage counts for your plan, such as how many CVs you&apos;ve tailored this month.</li>
           </ul>
-          <p>We don&apos;t use advertising or analytics trackers.</p>
+          <p>
+            We count page visits with Vercel Web Analytics, which uses no cookies and doesn&apos;t
+            follow you to other sites. We don&apos;t use advertising trackers.
+          </p>
         </Section>
 
         <Section title="Why we use it">
@@ -76,7 +79,8 @@ export default function PrivacyPage() {
               {" receives your CV content and the job description when you upload a CV or tailor it, to read and rewrite it. Under OpenAI's API terms, data sent through the API isn't used to train their models."}
             </li>
             <li>
-              <span className="text-foreground">Vercel</span> hosts the website.
+              <span className="text-foreground">Vercel</span> hosts the website and counts page
+              visits without cookies.
             </li>
             <li>
               <span className="text-foreground">Resend</span> delivers reminder emails, if you have
