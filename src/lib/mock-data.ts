@@ -63,7 +63,7 @@ export const PRICING_TIERS: PricingTier[] = [
   {
     name: "Free",
     price: "$0",
-    priceLabel: "forever",
+    priceLabel: "free during the beta",
     description: "Everything you need for a focused search.",
     features: [
       { text: "5 active applications", included: true },
@@ -72,7 +72,7 @@ export const PRICING_TIERS: PricingTier[] = [
       { text: "Daily follow-up email", included: true },
     ],
     cta: "Start free",
-    highlighted: false,
+    highlighted: true,
   },
   {
     name: "Pro",
@@ -84,8 +84,9 @@ export const PRICING_TIERS: PricingTier[] = [
       { text: "Unlimited tailored CVs", included: true },
       { text: "Everything in Free", included: true },
     ],
-    cta: "Get Pro",
-    highlighted: true,
+    cta: "Available after the beta",
+    highlighted: false,
+    comingSoon: true,
   },
 ];
 

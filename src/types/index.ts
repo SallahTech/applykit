@@ -20,6 +20,8 @@ export interface PricingTier {
   cta: string;
   highlighted: boolean;
   badge?: string;
+  /** Not purchasable yet: the button shows the cta text, disabled. */
+  comingSoon?: boolean;
 }
 
 export interface CVExperience {

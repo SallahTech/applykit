@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -56,6 +57,10 @@ export default function RootLayout({
           <PreferencesProvider>
             {children}
             <Toaster />
+            {process.env.NODE_ENV === "production" && (
+              // Vercel Web Analytics: page views only, no cookies. Enable it in the Vercel project.
+              <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
+            )}
           </PreferencesProvider>
         </ThemeProvider>
       </body>

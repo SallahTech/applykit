@@ -99,7 +99,7 @@ export function PlanSection() {
             ))}
           </ul>
           <Button className="w-full bg-blue-600 text-white mt-4" disabled>
-            Payments coming soon
+            Available after the beta
           </Button>
         </div>
       </div>
